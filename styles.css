@@ -1249,7 +1249,27 @@ body.has-browser-banner .designer-main {
 }
 
 .save-modal-actions .btn {
-  flex: 1 1 180px;
+  flex: 1 1 150px;
+}
+
+.save-modal-share-box {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding-top: 8px;
+  border-top: 1px solid var(--gold-line);
+}
+
+.save-modal-url {
+  flex: 1 1 auto;
+  min-width: 0;
+  padding: 9px 12px;
+  font-family: var(--font-sans);
+  font-size: 0.78rem;
+  color: var(--ink-muted);
+  background: var(--bg-obsidian);
+  border: 1px solid var(--gold-line);
+  border-radius: var(--radius-sm);
 }
 
 /* Toast Notification */

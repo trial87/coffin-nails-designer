@@ -32,7 +32,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;1,600;1,700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 
-  <link rel="stylesheet" href="styles.css?v=2">
+  <link rel="stylesheet" href="styles.css?v=3">
 </head>
 <body>
   <!-- Subtle ambient grain texture -->
@@ -64,7 +64,7 @@
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true">
             <path d="M19 12H5M11 6l-6 6 6 6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
           </svg>
-          <span>Main Studio</span>
+          <span>Main Salon</span>
         </a>
         <a href="https://book.squareup.com/appointments/xodmbn3dr0j5xn/location/LEVC0820J9NPJ/services" class="btn btn-sage btn-sm" id="header-book-btn" data-config-href="bookingUrl" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer">
           <span>Booking</span>
@@ -78,18 +78,18 @@
       <!-- Compact Hero Intro -->
       <section class="studio-intro" aria-label="Custom nail designer header">
         <div class="studio-intro-copy">
-          <p class="eyebrow">Interactive Gel Studio &middot; Kingsport, TN</p>
+          <p class="eyebrow">Interactive Gel Designer &middot; Kingsport, TN</p>
           <h1 class="studio-title">Design Your <em>Custom Set.</em></h1>
         </div>
         <p class="studio-subtitle">
-          Pick a preset, hit Inspire Me for a matching single-color set, or customize every nail with live studio price estimates—then save your card for Kristin.
+          Pick a preset, hit Inspire Me for a matching single-color set, or customize every nail with live salon price estimates—then save or share your card with Kristin.
         </p>
       </section>
 
       <!-- Quick Starter Presets + Single-Color Inspire Me Randomizer -->
       <section class="presets-bar" aria-label="Starter design presets and randomizer">
         <div class="presets-header">
-          <span class="panel-label">Studio Presets</span>
+          <span class="panel-label">Salon Presets</span>
           <div class="presets-header-actions">
             <button type="button" class="inspire-btn" id="inspire-me-btn">
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true">
@@ -153,11 +153,11 @@
               <p class="recipe-text" id="recipe-summary">Medium Coffin · Sheer Blush · Velvet Cat-Eye · Metallic Tips</p>
             </div>
 
-            <!-- Live Studio Price & Art Tier Estimate -->
+            <!-- Live Salon Price & Art Tier Estimate -->
             <div class="estimate-bar" aria-live="polite">
               <div class="estimate-left">
                 <div class="estimate-title-row">
-                  <span class="estimate-kicker">Estimated Studio Price</span>
+                  <span class="estimate-kicker">Estimated Salon Price</span>
                   <span class="tier-badge" id="estimate-tier-badge">Dominion Art</span>
                 </div>
                 <p class="estimate-breakdown" id="estimate-breakdown">Medium Extensions ($55) + Dominion Art (+$10)</p>
@@ -326,22 +326,27 @@
     </div>
   </footer>
 
-  <!-- Consultation Card Save Preview Modal (guarantees 1-tap or long-press PNG save on all phones & browsers) -->
+  <!-- Consultation Card Save & Share Modal (guarantees reliable PNG saving & sharing on all phones & browsers) -->
   <div class="save-modal" id="save-modal" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="save-modal-title">
     <div class="save-modal-panel">
       <div class="save-modal-head">
-        <h2 class="save-modal-title" id="save-modal-title">Your Consultation Card</h2>
+        <h2 class="save-modal-title" id="save-modal-title">Save &amp; Share Your Design</h2>
         <button type="button" class="save-modal-close" id="save-modal-close" aria-label="Close saved card preview">&times;</button>
       </div>
       <p class="save-modal-hint">
-        On iPhone or in-app browsers, <strong>press &amp; hold the card below → Save to Photos</strong>, or tap Download / Share below.
+        On iPhone, Android, or Instagram browser: <strong>press &amp; hold the card below → Save to Photos</strong>, or tap a button below.
       </p>
       <div class="save-modal-img-wrap">
         <img src="" alt="Your custom Coffin Nails consultation card" id="saved-card-img" class="save-modal-img">
       </div>
       <div class="save-modal-actions">
-        <a href="#" download="coffin-nails-consultation.png" class="btn btn-primary" id="modal-download-link">Download PNG</a>
-        <button type="button" class="btn btn-sage" id="modal-share-btn">Save to Photos / Share</button>
+        <a href="#" download="coffin-nails-consultation.png" class="btn btn-primary btn-sm" id="modal-download-link">Download PNG</a>
+        <button type="button" class="btn btn-sage btn-sm" id="modal-share-btn">Save / Share Image</button>
+        <button type="button" class="btn btn-outline btn-sm" id="modal-open-img-btn">Open Image</button>
+      </div>
+      <div class="save-modal-share-box">
+        <input type="text" id="modal-share-url" class="save-modal-url" readonly aria-label="Shareable design link">
+        <button type="button" class="btn btn-outline btn-sm" id="modal-copy-url-btn">Copy Link</button>
       </div>
     </div>
   </div>
@@ -349,6 +354,6 @@
   <!-- Subtle toast notification -->
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-  <script src="script.js?v=2"></script>
+  <script src="script.js?v=3"></script>
 </body>
 </html>

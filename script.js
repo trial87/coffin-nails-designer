@@ -927,7 +927,7 @@
     state.nails = preset.nails.map((n) => ({ ...n }));
     state.activePreset = presetIdx;
     syncAllUI();
-    showToast(`Applied "${preset.name}" studio preset`);
+    showToast(`Applied "${preset.name}" salon preset`);
   }
 
   function updateTargetNails(prop, value) {
@@ -1204,7 +1204,41 @@
     const modalShareBtn = document.getElementById('modal-share-btn');
     if (modalShareBtn) {
       modalShareBtn.addEventListener('click', () => {
-        shareDesign();
+        shareDesign(true);
+      });
+    }
+
+    const modalOpenImgBtn = document.getElementById('modal-open-img-btn');
+    if (modalOpenImgBtn) {
+      modalOpenImgBtn.addEventListener('click', () => {
+        const card = currentPreparedCard || prepareCardSynchronously();
+        if (!card) return;
+        const target = card.blobUrl || card.dataUrl;
+        const opened = window.open(target, '_blank', 'noopener,noreferrer');
+        if (!opened) {
+          showToast('Popup blocked — press & hold the card image above to save it.');
+        }
+      });
+    }
+
+    const modalCopyUrlBtn = document.getElementById('modal-copy-url-btn');
+    if (modalCopyUrlBtn) {
+      modalCopyUrlBtn.addEventListener('click', () => {
+        const shareUrl = getCurrentShareUrl();
+        const urlInput = document.getElementById('modal-share-url');
+        if (urlInput) {
+          urlInput.value = shareUrl;
+          urlInput.select();
+        }
+        copyTextSafely(shareUrl);
+        showToast('Design link copied! Paste in a text or Instagram DM.');
+      });
+    }
+
+    const modalShareUrlInput = document.getElementById('modal-share-url');
+    if (modalShareUrlInput) {
+      modalShareUrlInput.addEventListener('click', () => {
+        modalShareUrlInput.select();
       });
     }
 
@@ -1217,8 +1251,8 @@
 
   function buildExportCanvas() {
     const exportCanvas = document.createElement('canvas');
-    exportCanvas.width = 1400;
-    exportCanvas.height = 1000;
+    exportCanvas.width = 1200;
+    exportCanvas.height = 860;
     const ctx = exportCanvas.getContext('2d');
     if (!ctx) return null;
 
@@ -1226,60 +1260,60 @@
     const safeName = sanitizeClientName(state.clientName);
 
     // Background luxury gradient
-    const bgGrad = ctx.createRadialGradient(700, 390, 60, 700, 500, 790);
+    const bgGrad = ctx.createRadialGradient(600, 330, 50, 600, 430, 680);
     bgGrad.addColorStop(0, '#241d19');
     bgGrad.addColorStop(0.6, '#171311');
     bgGrad.addColorStop(1, '#110e0d');
     ctx.fillStyle = bgGrad;
-    ctx.fillRect(0, 0, 1400, 1000);
+    ctx.fillRect(0, 0, 1200, 860);
 
     // Subtle botanical sage & gold ambient glows
-    const sageGlow = ctx.createRadialGradient(240, 220, 10, 240, 220, 340);
+    const sageGlow = ctx.createRadialGradient(210, 190, 10, 210, 190, 290);
     sageGlow.addColorStop(0, 'rgba(142, 169, 141, 0.14)');
     sageGlow.addColorStop(1, 'rgba(142, 169, 141, 0)');
     ctx.fillStyle = sageGlow;
-    ctx.fillRect(0, 0, 1400, 1000);
+    ctx.fillRect(0, 0, 1200, 860);
 
-    const goldGlow = ctx.createRadialGradient(1160, 240, 10, 1160, 240, 340);
+    const goldGlow = ctx.createRadialGradient(990, 210, 10, 990, 210, 290);
     goldGlow.addColorStop(0, 'rgba(210, 178, 127, 0.14)');
     goldGlow.addColorStop(1, 'rgba(210, 178, 127, 0)');
     ctx.fillStyle = goldGlow;
-    ctx.fillRect(0, 0, 1400, 1000);
+    ctx.fillRect(0, 0, 1200, 860);
 
     // Outer hairline frame
     ctx.strokeStyle = 'rgba(210, 178, 127, 0.34)';
     ctx.lineWidth = 2;
-    ctx.strokeRect(32, 32, 1336, 936);
+    ctx.strokeRect(28, 28, 1144, 804);
 
     // Header diamond brand mark
     ctx.save();
-    ctx.translate(700, 78);
+    ctx.translate(600, 68);
     ctx.rotate(Math.PI / 4);
     ctx.strokeStyle = '#d2b27f';
     ctx.lineWidth = 2;
-    ctx.strokeRect(-9, -9, 18, 18);
+    ctx.strokeRect(-8, -8, 16, 16);
     ctx.fillStyle = '#8ea98d';
-    ctx.fillRect(-4, -4, 8, 8);
+    ctx.fillRect(-3.5, -3.5, 7, 7);
     ctx.restore();
 
     // Consultation Card Header
     ctx.textAlign = 'center';
     ctx.fillStyle = '#8ea98d';
-    ctx.font = '700 16px "Plus Jakarta Sans", sans-serif';
+    ctx.font = '700 14px "Plus Jakarta Sans", sans-serif';
     ctx.fillText(
       safeName ? `CONSULTATION CARD FOR ${safeName.toUpperCase()}` : 'CUSTOM GEL SET CONSULTATION CARD',
-      700,
-      122
+      600,
+      106
     );
 
     ctx.fillStyle = '#f7f2ea';
-    ctx.font = '700 44px "Playfair Display", Georgia, serif';
-    ctx.fillText('Coffin Nails', 700, 172);
+    ctx.font = '700 38px "Playfair Display", Georgia, serif';
+    ctx.fillText('Coffin Nails', 600, 150);
 
     // Render the 5 nails centered cleanly at exact selected length & skin tone
     ctx.save();
-    ctx.translate(114, 178);
-    ctx.scale(1.22, 1.22);
+    ctx.translate(96, 154);
+    ctx.scale(1.05, 1.05);
     renderStudioNails(ctx, 960, 560, {
       exportMode: true,
       phase: 0.45,
@@ -1288,35 +1322,124 @@
     ctx.restore();
 
     // Bottom Consultation Recipe & Estimate Panel
-    ctx.fillStyle = 'rgba(17, 14, 13, 0.78)';
-    ctx.fillRect(72, 796, 1256, 138);
+    ctx.fillStyle = 'rgba(17, 14, 13, 0.8)';
+    ctx.fillRect(60, 682, 1080, 122);
     ctx.strokeStyle = 'rgba(142, 169, 141, 0.34)';
     ctx.lineWidth = 1.5;
-    ctx.strokeRect(72, 796, 1256, 138);
+    ctx.strokeRect(60, 682, 1080, 122);
 
     ctx.textAlign = 'center';
     ctx.fillStyle = '#d2b27f';
-    ctx.font = '700 15px "Plus Jakarta Sans", sans-serif';
-    ctx.fillText(`ESTIMATED STUDIO TOTAL: ${est.totalDisplay}  ·  ${est.breakdown.toUpperCase()}`, 700, 832);
+    ctx.font = '700 14px "Plus Jakarta Sans", sans-serif';
+    ctx.fillText(`ESTIMATED SALON TOTAL: ${est.totalDisplay}  ·  ${est.breakdown.toUpperCase()}`, 600, 714);
 
     ctx.fillStyle = '#f7f2ea';
-    ctx.font = '600 22px "Plus Jakarta Sans", sans-serif';
-    ctx.fillText(buildRecipeSummary(), 700, 868);
+    ctx.font = '600 19px "Plus Jakarta Sans", sans-serif';
+    ctx.fillText(buildRecipeSummary(), 600, 746);
 
     ctx.fillStyle = '#9c9082';
-    ctx.font = '500 14px "Plus Jakarta Sans", sans-serif';
+    ctx.font = '500 13px "Plus Jakarta Sans", sans-serif';
     ctx.fillText(
       'Estimate only (final quote confirmed by Kristin)  ·  Kristin Tackett  ·  Kingsport, TN  ·  @coffin.nails84',
-      700,
-      908
+      600,
+      780
     );
 
     return exportCanvas;
   }
 
-  let currentDownloadBlobUrl = null;
-  let currentCardBlob = null;
-  let currentCardFilename = 'coffin-nails-consultation.png';
+  let currentPreparedCard = null;
+
+  function dataUrlToBlob(dataUrl) {
+    try {
+      const parts = dataUrl.split(',');
+      if (parts.length < 2) return null;
+      const binary = window.atob(parts[1]);
+      const len = binary.length;
+      const bytes = new Uint8Array(len);
+      for (let i = 0; i < len; i += 1) {
+        bytes[i] = binary.charCodeAt(i);
+      }
+      return new Blob([bytes], { type: 'image/png' });
+    } catch (_) {
+      return null;
+    }
+  }
+
+  function prepareCardSynchronously() {
+    const exportCanvas = buildExportCanvas();
+    if (!exportCanvas) return null;
+
+    let dataUrl = '';
+    try {
+      dataUrl = exportCanvas.toDataURL('image/png');
+    } catch (_) {
+      return null;
+    }
+    if (!dataUrl.startsWith('data:image/png;base64,')) return null;
+
+    const slug = `${LENGTHS[state.length].id}-${SHAPES[state.shape].id}`;
+    const filename = `coffin-nails-consultation-${slug}.png`;
+    const blob = dataUrlToBlob(dataUrl);
+
+    if (
+      currentPreparedCard &&
+      currentPreparedCard.blobUrl &&
+      typeof URL !== 'undefined' &&
+      typeof URL.revokeObjectURL === 'function'
+    ) {
+      try {
+        URL.revokeObjectURL(currentPreparedCard.blobUrl);
+      } catch (_) {
+        // Ignore
+      }
+    }
+
+    let blobUrl = '';
+    if (blob && typeof URL !== 'undefined' && typeof URL.createObjectURL === 'function') {
+      try {
+        blobUrl = URL.createObjectURL(blob);
+      } catch (_) {
+        blobUrl = '';
+      }
+    }
+
+    currentPreparedCard = {
+      dataUrl,
+      blob,
+      blobUrl,
+      filename,
+      shareUrl: getCurrentShareUrl(),
+      summary: buildRecipeSummary(),
+      est: calculatePriceEstimate(),
+    };
+    return currentPreparedCard;
+  }
+
+  function populateAndOpenSaveModal(card) {
+    const modal = document.getElementById('save-modal');
+    const previewImg = document.getElementById('saved-card-img');
+    const directDownloadLink = document.getElementById('modal-download-link');
+    const shareUrlInput = document.getElementById('modal-share-url');
+
+    if (previewImg && card.dataUrl.startsWith('data:image/png;base64,')) {
+      previewImg.setAttribute('src', card.dataUrl);
+    }
+
+    if (directDownloadLink) {
+      directDownloadLink.setAttribute('download', card.filename);
+      directDownloadLink.setAttribute('href', card.blobUrl || card.dataUrl);
+    }
+
+    if (shareUrlInput) {
+      shareUrlInput.value = card.shareUrl;
+    }
+
+    if (modal) {
+      modal.classList.add('is-open');
+      modal.setAttribute('aria-hidden', 'false');
+    }
+  }
 
   function closeSaveModal() {
     const modal = document.getElementById('save-modal');
@@ -1325,127 +1448,106 @@
     modal.setAttribute('aria-hidden', 'true');
   }
 
-  function triggerBlobDownload(blob, filename) {
-    if (!blob) return false;
+  function triggerSyncDownload(href, filename) {
+    if (!href) return false;
     try {
-      if (currentDownloadBlobUrl && typeof URL !== 'undefined' && typeof URL.revokeObjectURL === 'function') {
-        URL.revokeObjectURL(currentDownloadBlobUrl);
-      }
-      if (typeof URL !== 'undefined' && typeof URL.createObjectURL === 'function') {
-        currentDownloadBlobUrl = URL.createObjectURL(blob);
-        const link = document.createElement('a');
-        link.download = filename;
-        link.href = currentDownloadBlobUrl;
-        document.body.appendChild(link);
-        link.click();
-        document.body.removeChild(link);
-        return true;
-      }
+      const link = document.createElement('a');
+      link.download = filename;
+      link.href = href;
+      link.style.display = 'none';
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      return true;
     } catch (_) {
       return false;
     }
-    return false;
   }
 
   function exportDesignCardPng() {
-    const exportCanvas = buildExportCanvas();
-    if (!exportCanvas) {
-      showToast('Could not generate image on this device.');
+    const card = prepareCardSynchronously();
+    if (!card) {
+      showToast('Could not generate consultation card on this device.');
       return;
     }
 
-    const slug = `${LENGTHS[state.length].id}-${SHAPES[state.shape].id}`;
-    currentCardFilename = `coffin-nails-consultation-${slug}.png`;
+    // 1. Trigger synchronous download inside the click gesture (works on desktop & Android Chrome)
+    triggerSyncDownload(card.blobUrl || card.dataUrl, card.filename);
 
-    let dataUrl = '';
-    try {
-      dataUrl = exportCanvas.toDataURL('image/png');
-    } catch (_) {
-      showToast('Could not render PNG on this device.');
-      return;
-    }
-
-    const openPreview = (blob) => {
-      currentCardBlob = blob || null;
-      const modal = document.getElementById('save-modal');
-      const previewImg = document.getElementById('saved-card-img');
-      const directDownloadLink = document.getElementById('modal-download-link');
-
-      if (previewImg && dataUrl.startsWith('data:image/png;base64,')) {
-        previewImg.setAttribute('src', dataUrl);
-      }
-
-      let downloaded = false;
-      if (blob) {
-        downloaded = triggerBlobDownload(blob, currentCardFilename);
-      }
-
-      if (directDownloadLink) {
-        directDownloadLink.setAttribute('download', currentCardFilename);
-        directDownloadLink.setAttribute('href', currentDownloadBlobUrl || dataUrl);
-      }
-
-      if (modal) {
-        modal.classList.add('is-open');
-        modal.setAttribute('aria-hidden', 'false');
-      }
-
-      showToast(
-        downloaded
-          ? 'Consultation card ready! Download started (or tap/hold image to save).'
-          : 'Consultation card ready! Press & hold the image or tap Save / Share.'
-      );
-    };
-
-    if (typeof exportCanvas.toBlob === 'function') {
-      exportCanvas.toBlob((blob) => {
-        openPreview(blob);
-      }, 'image/png');
-    } else {
-      openPreview(null);
-    }
+    // 2. Immediately open Save & Share modal (works on iOS Safari, Instagram/Facebook WebViews & all devices)
+    populateAndOpenSaveModal(card);
+    showToast('Card ready! Download started — or press & hold / tap Save & Share below.');
   }
 
-  async function shareDesign() {
-    const shareUrl = getCurrentShareUrl();
-    const summary = buildRecipeSummary();
-    const est = calculatePriceEstimate();
+  function shareDesign(fromModal) {
+    // Prepare synchronously so navigator.share() NEVER loses user-gesture activation!
+    const card = (fromModal && currentPreparedCard) ? currentPreparedCard : prepareCardSynchronously();
+    const shareUrl = card ? card.shareUrl : getCurrentShareUrl();
+    const summary = card ? card.summary : buildRecipeSummary();
+    const est = card ? card.est : calculatePriceEstimate();
 
-    if (typeof navigator.share === 'function') {
+    const fallbackToModalAndCopy = () => {
+      copyTextSafely(shareUrl);
+      if (card) {
+        populateAndOpenSaveModal(card);
+      }
+      showToast('Design link copied! Save or share your card from the popup.');
+    };
+
+    if (typeof navigator.share !== 'function') {
+      fallbackToModalAndCopy();
+      return;
+    }
+
+    // Attempt 1: Native PNG File share (without competing url field, so iOS/Android Save-to-Photos & Messages work!)
+    if (card && card.blob && typeof File === 'function') {
       try {
-        const exportCanvas = buildExportCanvas();
-        if (exportCanvas && typeof exportCanvas.toBlob === 'function') {
-          const blob = await new Promise((resolve) => exportCanvas.toBlob(resolve, 'image/png'));
-          if (blob && typeof File === 'function') {
-            const file = new File([blob], 'coffin-nails-consultation.png', { type: 'image/png' });
-            const sharePayload = {
-              title: 'My Custom Coffin Nails Gel Set',
-              text: `${summary} (Est. ${est.totalDisplay}) — designed on Coffin Nails`,
-              url: shareUrl,
-              files: [file],
-            };
-            if (typeof navigator.canShare === 'function' && navigator.canShare(sharePayload)) {
-              await navigator.share(sharePayload);
-              showToast('Design shared!');
-              return;
-            }
-          }
-        }
+        const file = new File([card.blob], card.filename, { type: 'image/png' });
+        const filePayload = {
+          files: [file],
+          title: 'My Custom Coffin Nails Gel Set',
+          text: `${summary} (Est. ${est.totalDisplay}) — ${shareUrl}`,
+        };
 
-        await navigator.share({
+        const canShareFiles =
+          typeof navigator.canShare === 'function' ? navigator.canShare({ files: [file] }) : false;
+
+        if (canShareFiles) {
+          navigator
+            .share(filePayload)
+            .then(() => {
+              showToast('Design card shared!');
+            })
+            .catch((err) => {
+              if (err && err.name === 'AbortError') return;
+              // Fallback to link share or modal if file share was rejected by OS/WebView
+              fallbackToModalAndCopy();
+            });
+          return;
+        }
+      } catch (_) {
+        // Fall through to URL share
+      }
+    }
+
+    // Attempt 2: Native URL + recipe share
+    try {
+      navigator
+        .share({
           title: 'My Custom Coffin Nails Gel Set',
           text: `${summary} (Est. ${est.totalDisplay}) — designed on Coffin Nails`,
           url: shareUrl,
+        })
+        .then(() => {
+          showToast('Design link shared!');
+        })
+        .catch((err) => {
+          if (err && err.name === 'AbortError') return;
+          fallbackToModalAndCopy();
         });
-        showToast('Design link shared!');
-        return;
-      } catch (err) {
-        if (err && err.name === 'AbortError') return;
-      }
+    } catch (_) {
+      fallbackToModalAndCopy();
     }
-
-    copyTextSafely(shareUrl);
-    showToast('Design link copied! Paste in a message or Instagram to share.');
   }
 
   function copyTextSafely(text) {
