@@ -8,7 +8,8 @@
      - Strict URL allowlist + clickjacking frame guard + drag/drop blocker
      - In-App Browser breakout banner (Instagram / Facebook / TikTok WebViews)
      - Live MutationObserver DOM integrity guard
-     - Strictly validated URL hash sharing (#d=...) + High-Res PNG Export
+     - Length slider, Skin Tone preview, Live Price & Art Tier estimator
+     - Single-matching-color "Inspire Me" randomizer + PNG Consultation Card
      ========================================================================== */
 
   const SITE_CANONICAL_URL = 'https://trial87.github.io/coffin-nails-designer/';
@@ -43,6 +44,22 @@
     Object.freeze({ id: 'oval', name: 'Short Oval', sub: 'Natural' }),
   ]);
 
+  // Exact Coffin Nails Soft Gel Extension lengths & pricing
+  const LENGTHS = Object.freeze([
+    Object.freeze({ id: 'short', name: 'Short', price: 50, scale: 0.78 }),
+    Object.freeze({ id: 'medium', name: 'Medium', price: 55, scale: 0.94 }),
+    Object.freeze({ id: 'long', name: 'Long', price: 60, scale: 1.08 }),
+    Object.freeze({ id: 'xl', name: 'XL', price: 65, scale: 1.22 }),
+  ]);
+
+  const SKIN_TONES = Object.freeze([
+    Object.freeze({ name: 'Porcelain', swatch: '#eac6b2', light: '#f4d8c8', mid: '#dfb39c', dark: '#ae7f67' }),
+    Object.freeze({ name: 'Warm Light', swatch: '#d6a584', light: '#e4ba9b', mid: '#c79370', dark: '#916244' }),
+    Object.freeze({ name: 'Golden Tan', swatch: '#b87f59', light: '#cb946f', mid: '#a66e49', dark: '#73462a' }),
+    Object.freeze({ name: 'Caramel', swatch: '#8b583a', light: '#a26b4a', mid: '#7c4c30', dark: '#4f2d1a' }),
+    Object.freeze({ name: 'Espresso', swatch: '#593625', light: '#704733', mid: '#4d2d1e', dark: '#2d180f' }),
+  ]);
+
   const BASE_COLORS = Object.freeze([
     Object.freeze({ name: 'Sheer Blush', hex: '#e5c6c0', light: '#f6e4e0', dark: '#b88e87' }),
     Object.freeze({ name: 'Milky Ivory', hex: '#eee4d8', light: '#fbf7f1', dark: '#c7b8a7' }),
@@ -59,25 +76,26 @@
   ]);
 
   const FINISHES = Object.freeze([
-    Object.freeze({ id: 'gloss', name: 'High Gloss', sub: 'Liquid Glass' }),
-    Object.freeze({ id: 'cateye', name: 'Velvet Cat-Eye', sub: 'Magnetic Glow' }),
-    Object.freeze({ id: 'chrome', name: 'Pearl Chrome', sub: 'Glazed Sheen' }),
-    Object.freeze({ id: 'matte', name: 'Soft Matte', sub: 'Velvet Satin' }),
+    Object.freeze({ id: 'gloss', name: 'High Gloss', sub: 'Liquid Glass', special: false }),
+    Object.freeze({ id: 'cateye', name: 'Velvet Cat-Eye', sub: 'Magnetic Glow', special: true }),
+    Object.freeze({ id: 'chrome', name: 'Pearl Chrome', sub: 'Glazed Sheen', special: true }),
+    Object.freeze({ id: 'matte', name: 'Soft Matte', sub: 'Velvet Satin', special: false }),
   ]);
 
+  // complexity: 'none' | 'simple' | 'detailed' | 'statement'
   const DESIGNS = Object.freeze([
-    Object.freeze({ id: 'solid', name: 'Solid Gel', usesAccent: false }),
-    Object.freeze({ id: 'metallic-tips', name: 'Metallic Tips', usesAccent: true }),
-    Object.freeze({ id: 'flames', name: 'Flames', usesAccent: true }),
-    Object.freeze({ id: 'cherries', name: 'Cherries', usesAccent: true }),
-    Object.freeze({ id: 'checkerboard', name: 'Checkerboard', usesAccent: true }),
-    Object.freeze({ id: 'pinstripes', name: 'Pinstripes', usesAccent: true }),
-    Object.freeze({ id: 'polka-dots', name: 'Polka Dots', usesAccent: true }),
-    Object.freeze({ id: 'pearl-flower', name: '3D Pearl Flower', usesAccent: true }),
-    Object.freeze({ id: 'botanical', name: 'Botanical Floral', usesAccent: true }),
-    Object.freeze({ id: 'starfish', name: 'Starfish', usesAccent: true }),
-    Object.freeze({ id: 'gold-flakes', name: 'Foil Flakes', usesAccent: true }),
-    Object.freeze({ id: 'snowflake', name: 'Snowflake', usesAccent: true }),
+    Object.freeze({ id: 'solid', name: 'Solid Gel', usesAccent: false, complexity: 'none' }),
+    Object.freeze({ id: 'metallic-tips', name: 'Metallic Tips', usesAccent: true, complexity: 'simple' }),
+    Object.freeze({ id: 'flames', name: 'Flames', usesAccent: true, complexity: 'detailed' }),
+    Object.freeze({ id: 'cherries', name: 'Cherries', usesAccent: true, complexity: 'detailed' }),
+    Object.freeze({ id: 'checkerboard', name: 'Checkerboard', usesAccent: true, complexity: 'detailed' }),
+    Object.freeze({ id: 'pinstripes', name: 'Pinstripes', usesAccent: true, complexity: 'simple' }),
+    Object.freeze({ id: 'polka-dots', name: 'Polka Dots', usesAccent: true, complexity: 'simple' }),
+    Object.freeze({ id: 'pearl-flower', name: '3D Pearl Flower', usesAccent: true, complexity: 'statement' }),
+    Object.freeze({ id: 'botanical', name: 'Botanical Floral', usesAccent: true, complexity: 'detailed' }),
+    Object.freeze({ id: 'starfish', name: 'Starfish', usesAccent: true, complexity: 'statement' }),
+    Object.freeze({ id: 'gold-flakes', name: 'Foil Flakes', usesAccent: true, complexity: 'simple' }),
+    Object.freeze({ id: 'snowflake', name: 'Snowflake', usesAccent: true, complexity: 'detailed' }),
   ]);
 
   const ACCENT_COLORS = Object.freeze([
@@ -89,36 +107,42 @@
     Object.freeze({ name: 'Hot Pink', hex: '#e54e98', light: '#ff8cc4', dark: '#9a205c' }),
   ]);
 
-  // Preset recipes inspired directly by Kristin's Coffin Nails lookbook
+  // High-contrast, harmonious accent pairings per base color for the Inspire Me randomizer
+  const COLOR_ACCENT_PAIRINGS = Object.freeze([
+    Object.freeze([0, 1, 2, 4, 5]), // 0 Sheer Blush
+    Object.freeze([0, 3, 4, 5]),    // 1 Milky Ivory
+    Object.freeze([0, 1, 2, 4, 5]), // 2 Velvet Black
+    Object.freeze([0, 1, 2]),       // 3 Deep Burgundy
+    Object.freeze([0, 1, 2, 3]),    // 4 Crimson Red
+    Object.freeze([0, 1, 2]),       // 5 Espresso
+    Object.freeze([0, 1, 2]),       // 6 Botanical Sage
+    Object.freeze([0, 1, 2]),       // 7 Baby Blue
+    Object.freeze([0, 1, 2, 3]),    // 8 Hot Magenta
+    Object.freeze([0, 2, 3]),       // 9 Warm Amber
+    Object.freeze([0, 2, 3, 5]),    // 10 Pearl Silver
+    Object.freeze([0, 1, 2]),       // 11 Soft Lavender
+  ]);
+
+  // Curated studio presets inspired by Kristin's lookbook (Retro Rocker removed)
   const PRESETS = Object.freeze([
     Object.freeze({
       name: 'Cat-Eye Glam',
       swatch: '#e5c6c0',
       shape: 0,
+      length: 1,
       nails: Object.freeze([
         Object.freeze({ color: 0, finish: 1, design: 1, accent: 1 }),
         Object.freeze({ color: 0, finish: 1, design: 1, accent: 1 }),
         Object.freeze({ color: 0, finish: 1, design: 1, accent: 1 }),
         Object.freeze({ color: 0, finish: 1, design: 1, accent: 1 }),
         Object.freeze({ color: 0, finish: 1, design: 1, accent: 1 }),
-      ]),
-    }),
-    Object.freeze({
-      name: 'Retro Rocker',
-      swatch: '#1c1819',
-      shape: 0,
-      nails: Object.freeze([
-        Object.freeze({ color: 2, finish: 0, design: 2, accent: 4 }),
-        Object.freeze({ color: 1, finish: 0, design: 4, accent: 3 }),
-        Object.freeze({ color: 2, finish: 0, design: 3, accent: 4 }),
-        Object.freeze({ color: 2, finish: 0, design: 2, accent: 0 }),
-        Object.freeze({ color: 2, finish: 0, design: 5, accent: 2 }),
       ]),
     }),
     Object.freeze({
       name: '3D Pearl Floral',
       swatch: '#b82532',
       shape: 1,
+      length: 1,
       nails: Object.freeze([
         Object.freeze({ color: 0, finish: 0, design: 6, accent: 4 }),
         Object.freeze({ color: 0, finish: 0, design: 7, accent: 2 }),
@@ -131,6 +155,7 @@
       name: 'Botanical Sage',
       swatch: '#7f9b7e',
       shape: 1,
+      length: 1,
       nails: Object.freeze([
         Object.freeze({ color: 6, finish: 3, design: 10, accent: 0 }),
         Object.freeze({ color: 6, finish: 3, design: 8, accent: 0 }),
@@ -143,6 +168,7 @@
       name: 'Coastal Summer',
       swatch: '#98bdd8',
       shape: 2,
+      length: 1,
       nails: Object.freeze([
         Object.freeze({ color: 7, finish: 2, design: 0, accent: 0 }),
         Object.freeze({ color: 7, finish: 2, design: 9, accent: 0 }),
@@ -155,6 +181,7 @@
       name: 'Holiday Luxe',
       swatch: '#6c1d30',
       shape: 0,
+      length: 2,
       nails: Object.freeze([
         Object.freeze({ color: 3, finish: 1, design: 0, accent: 1 }),
         Object.freeze({ color: 3, finish: 0, design: 11, accent: 2 }),
@@ -167,11 +194,11 @@
 
   // 5-nail graceful hand arc layout (normalized to a 960 x 560 coordinate stage)
   const NAIL_LAYOUT = Object.freeze([
-    Object.freeze({ cx: 145, cy: 360, w: 96, h: 176, rot: -0.14 }), // Thumb
-    Object.freeze({ cx: 310, cy: 266, w: 88, h: 192, rot: -0.05 }), // Index
-    Object.freeze({ cx: 480, cy: 224, w: 92, h: 204, rot: 0.0 }),   // Middle
-    Object.freeze({ cx: 650, cy: 266, w: 88, h: 192, rot: 0.05 }),  // Ring
-    Object.freeze({ cx: 810, cy: 350, w: 78, h: 164, rot: 0.13 }),  // Pinky
+    Object.freeze({ cx: 145, cy: 368, w: 94, h: 168, rot: -0.14 }), // Thumb
+    Object.freeze({ cx: 310, cy: 278, w: 86, h: 184, rot: -0.05 }), // Index
+    Object.freeze({ cx: 480, cy: 240, w: 90, h: 194, rot: 0.0 }),   // Middle
+    Object.freeze({ cx: 650, cy: 278, w: 86, h: 184, rot: 0.05 }),  // Ring
+    Object.freeze({ cx: 810, cy: 358, w: 76, h: 156, rot: 0.13 }),  // Pinky
   ]);
 
   /* --------------------------------------------------------------------------
@@ -196,15 +223,19 @@
      -------------------------------------------------------------------------- */
   const state = {
     shape: 0,
+    length: 1,       // 0 Short ($50), 1 Medium ($55), 2 Long ($60), 3 XL ($65)
+    skinTone: 1,     // 0 Porcelain .. 4 Espresso
     selectedTarget: 'all', // 'all' or integer 0..4
     hoveredNail: -1,
     activePreset: 0,
+    clientName: '',
     nails: PRESETS[0].nails.map((n) => ({ ...n })),
   };
 
-  // Smooth per-nail hover/selection animation values
+  // Smooth per-nail animation & length interpolation values
   const animState = {
     lifts: [0, 0, 0, 0, 0],
+    lengthScale: LENGTHS[1].scale,
     shimmerPhase: 0,
     reducedMotion: false,
   };
@@ -221,6 +252,7 @@
     initDragDropBlocker();
     initInAppBrowserGuard();
     loadDesignFromHash();
+    animState.lengthScale = LENGTHS[state.length].scale;
     buildControls();
     bindStageInteractions();
     bindActionButtons();
@@ -237,6 +269,15 @@
      -------------------------------------------------------------------------- */
   function isAllowedUrl(url) {
     return typeof url === 'string' && ALLOWED_EXTERNAL_URLS.has(url);
+  }
+
+  function sanitizeClientName(raw) {
+    if (typeof raw !== 'string') return '';
+    return raw
+      .replace(/[^a-zA-Z0-9\s'.-]/g, '')
+      .replace(/\s+/g, ' ')
+      .trim()
+      .slice(0, 28);
   }
 
   function hydrateAllowedLinks() {
@@ -365,6 +406,16 @@
       mutations.forEach((mutation) => {
         if (mutation.type === 'attributes') {
           const target = mutation.target;
+          if (target.tagName === 'IMG' && mutation.attributeName === 'src') {
+            const srcVal = target.getAttribute('src') || '';
+            if (target.id === 'saved-card-img') {
+              if (srcVal !== '' && !srcVal.startsWith('data:image/png;base64,')) {
+                target.setAttribute('src', '');
+              }
+            } else if (srcVal !== '') {
+              target.setAttribute('src', '');
+            }
+          }
           if (target.tagName === 'A' && mutation.attributeName === 'href' && lockedLinks.has(target)) {
             const expectedHref = lockedLinks.get(target);
             if (target.getAttribute('href') !== expectedHref) {
@@ -389,20 +440,21 @@
       subtree: true,
       childList: true,
       attributes: true,
-      attributeFilter: ['href', 'contenteditable'],
+      attributeFilter: ['src', 'href', 'contenteditable'],
     });
   }
 
   /* --------------------------------------------------------------------------
      2. Strictly Validated URL Hash State Encoding & Decoding
-     Format: #d=<shape>.<c0>-<f0>-<d0>-<a0>_..._<c4>-<f4>-<d4>-<a4>
-     Rejects any non-numeric, out-of-range, or tampered hash safely.
+     New Format:    #d=<shape>-<length>-<skin>.<c0>-<f0>-<d0>-<a0>_...
+     Legacy Format: #d=<shape>.<c0>-<f0>-<d0>-<a0>_...
      -------------------------------------------------------------------------- */
-  const HASH_REGEX = /^#d=([0-3])\.((?:\d{1,2}-\d-\d{1,2}-\d_){4}\d{1,2}-\d-\d{1,2}-\d)$/;
+  const HASH_REGEX_V2 = /^#d=([0-3])-([0-3])-([0-4])\.((?:\d{1,2}-\d-\d{1,2}-\d_){4}\d{1,2}-\d-\d{1,2}-\d)$/;
+  const HASH_REGEX_V1 = /^#d=([0-3])\.((?:\d{1,2}-\d-\d{1,2}-\d_){4}\d{1,2}-\d-\d{1,2}-\d)$/;
 
   function encodeDesignToHash() {
     const parts = state.nails.map((n) => `${n.color}-${n.finish}-${n.design}-${n.accent}`);
-    return `#d=${state.shape}.${parts.join('_')}`;
+    return `#d=${state.shape}-${state.length}-${state.skinTone}.${parts.join('_')}`;
   }
 
   function syncUrlHash() {
@@ -416,15 +468,8 @@
     }
   }
 
-  function parseDesignHash(rawHash) {
-    if (typeof rawHash !== 'string') return null;
-    const match = HASH_REGEX.exec(rawHash.trim());
-    if (!match) return null;
-
-    const shape = Number.parseInt(match[1], 10);
-    if (!Number.isInteger(shape) || shape < 0 || shape >= SHAPES.length) return null;
-
-    const nailTokens = match[2].split('_');
+  function parseNailsToken(tokenStr) {
+    const nailTokens = tokenStr.split('_');
     if (nailTokens.length !== 5) return null;
 
     const parsedNails = [];
@@ -442,20 +487,217 @@
       }
       parsedNails.push({ color, finish, design, accent });
     }
+    return parsedNails;
+  }
 
-    return { shape, nails: parsedNails };
+  function parseDesignHash(rawHash) {
+    if (typeof rawHash !== 'string') return null;
+    const trimmed = rawHash.trim();
+
+    const m2 = HASH_REGEX_V2.exec(trimmed);
+    if (m2) {
+      const shape = Number.parseInt(m2[1], 10);
+      const length = Number.parseInt(m2[2], 10);
+      const skinTone = Number.parseInt(m2[3], 10);
+      const nails = parseNailsToken(m2[4]);
+      if (
+        !nails ||
+        shape < 0 || shape >= SHAPES.length ||
+        length < 0 || length >= LENGTHS.length ||
+        skinTone < 0 || skinTone >= SKIN_TONES.length
+      ) {
+        return null;
+      }
+      return { shape, length, skinTone, nails };
+    }
+
+    const m1 = HASH_REGEX_V1.exec(trimmed);
+    if (m1) {
+      const shape = Number.parseInt(m1[1], 10);
+      const nails = parseNailsToken(m1[2]);
+      if (!nails || shape < 0 || shape >= SHAPES.length) return null;
+      return { shape, length: 1, skinTone: 1, nails };
+    }
+
+    return null;
   }
 
   function loadDesignFromHash() {
     const parsed = parseDesignHash(window.location.hash);
     if (!parsed) return;
     state.shape = parsed.shape;
+    state.length = parsed.length;
+    state.skinTone = parsed.skinTone;
     state.nails = parsed.nails;
     state.activePreset = -1;
   }
 
   /* --------------------------------------------------------------------------
-     3. Build All Interactive Controls Safely (Zero innerHTML)
+     3. Live Coffin Nails Art Tier & Studio Price Estimator
+     Matches Kristin's exact studio pricing:
+     - Extensions: Short $50 · Medium $55 · Long $60 · XL $65
+     - Art Tiers: Dominion +$10 · Virtue +$20 · Throne +$30 · Seraph +$40+
+     - Extra Colors: Up to 2 solid colors included (3+ colors +$5)
+     -------------------------------------------------------------------------- */
+  function calculatePriceEstimate() {
+    const lengthInfo = LENGTHS[state.length];
+    const basePrice = lengthInfo.price;
+
+    const uniqueColors = new Set(state.nails.map((n) => n.color));
+    const extraColorFee = uniqueColors.size >= 3 ? 5 : 0;
+
+    let simpleCount = 0;
+    let detailedCount = 0;
+    let statementCount = 0;
+    let specialFinishCount = 0;
+    const uniqueArtIds = new Set();
+
+    state.nails.forEach((n) => {
+      const d = DESIGNS[n.design];
+      if (FINISHES[n.finish].special) specialFinishCount += 1;
+      if (d.complexity === 'simple') {
+        simpleCount += 1;
+        uniqueArtIds.add(d.id);
+      } else if (d.complexity === 'detailed') {
+        detailedCount += 1;
+        uniqueArtIds.add(d.id);
+      } else if (d.complexity === 'statement') {
+        statementCount += 1;
+        detailedCount += 1;
+        uniqueArtIds.add(d.id);
+      }
+    });
+
+    const totalArtNails = simpleCount + detailedCount;
+    let tierName = 'Solid Gel';
+    let tierAdd = 0;
+    let isPlus = false;
+
+    if (totalArtNails === 0 && specialFinishCount === 0) {
+      tierName = 'Solid Gel';
+      tierAdd = 0;
+    } else if (
+      (detailedCount === 5 && (statementCount >= 2 || uniqueArtIds.size >= 2)) ||
+      statementCount >= 4
+    ) {
+      tierName = 'Seraph';
+      tierAdd = 40;
+      isPlus = true;
+    } else if (
+      detailedCount >= 3 ||
+      (statementCount >= 2 && totalArtNails >= 4) ||
+      (detailedCount >= 2 && specialFinishCount >= 3)
+    ) {
+      tierName = 'Throne';
+      tierAdd = 30;
+    } else if (
+      detailedCount >= 1 ||
+      simpleCount >= 3 ||
+      (simpleCount >= 1 && specialFinishCount >= 1)
+    ) {
+      tierName = 'Virtue';
+      tierAdd = 20;
+    } else {
+      tierName = 'Dominion';
+      tierAdd = 10;
+    }
+
+    const total = basePrice + tierAdd + extraColorFee;
+    const totalDisplay = isPlus ? `$${total}+` : `$${total}`;
+
+    const parts = [`${lengthInfo.name} Set ($${basePrice})`];
+    if (tierAdd > 0) {
+      parts.push(`${tierName} Art (+$${tierAdd}${isPlus ? '+' : ''})`);
+    } else {
+      parts.push('Solid Gel Included');
+    }
+    if (extraColorFee > 0) {
+      parts.push(`3+ Colors (+$${extraColorFee})`);
+    }
+
+    return {
+      lengthName: lengthInfo.name,
+      basePrice,
+      tierName,
+      tierAdd,
+      extraColorFee,
+      total,
+      isPlus,
+      totalDisplay,
+      badgeLabel: tierAdd > 0 ? `${tierName} Art` : 'Solid Gel',
+      breakdown: parts.join(' + '),
+    };
+  }
+
+  /* --------------------------------------------------------------------------
+     4. Single-Matching-Color "Inspire Me" Randomizer
+     Strict rule: ALL 5 nails MUST share ONE single matching base gel color!
+     -------------------------------------------------------------------------- */
+  function pickRandom(list) {
+    return list[Math.floor(Math.random() * list.length)];
+  }
+
+  function randomizeSingleColorDesign() {
+    // Pick a fresh single matching base color (prefer changing from current color)
+    const currentColor = state.nails[2].color;
+    const colorPool = [];
+    for (let i = 0; i < BASE_COLORS.length; i += 1) {
+      if (i !== currentColor) colorPool.push(i);
+    }
+    const chosenColor = pickRandom(colorPool);
+
+    // Pick harmonious high-contrast accent for that single base color
+    const accentChoices = COLOR_ACCENT_PAIRINGS[chosenColor] || [0, 1];
+    const chosenAccent = pickRandom(accentChoices);
+
+    // Pick cohesive gel finish & nail shape
+    const chosenFinish = Math.floor(Math.random() * FINISHES.length);
+    const chosenShape = Math.floor(Math.random() * SHAPES.length);
+
+    // Pick a tasteful, cohesive art layout (always keeping ONE matching base color!)
+    const mode = Math.random();
+    const nextNails = [];
+
+    if (mode < 0.35) {
+      // Clean full-hand matching simple art (Metallic Tips, Pinstripes, Polka Dots, or Foil Flakes)
+      const simpleDesigns = [1, 5, 6, 10];
+      const d = pickRandom(simpleDesigns);
+      for (let i = 0; i < 5; i += 1) {
+        nextNails.push({ color: chosenColor, finish: chosenFinish, design: d, accent: chosenAccent });
+      }
+    } else if (mode < 0.85) {
+      // Signature 2-accent-nail salon layout (all 5 nails share the EXACT same base color!)
+      const accentDesigns = [2, 3, 4, 7, 8, 9, 10, 11];
+      const accentDesign = pickRandom(accentDesigns);
+      const accentIndices = Math.random() < 0.5 ? new Set([1, 3]) : new Set([2, 3]);
+      for (let i = 0; i < 5; i += 1) {
+        nextNails.push({
+          color: chosenColor,
+          finish: chosenFinish,
+          design: accentIndices.has(i) ? accentDesign : 0,
+          accent: chosenAccent,
+        });
+      }
+    } else {
+      // Pure luxury Velvet Cat-Eye or Pearl Chrome single-color solid set
+      const luxeFinish = Math.random() < 0.5 ? 1 : 2;
+      for (let i = 0; i < 5; i += 1) {
+        nextNails.push({ color: chosenColor, finish: luxeFinish, design: 0, accent: chosenAccent });
+      }
+    }
+
+    state.shape = chosenShape;
+    state.nails = nextNails;
+    state.selectedTarget = 'all';
+    state.activePreset = -1;
+
+    syncAllUI();
+    const est = calculatePriceEstimate();
+    showToast(`Inspired: ${BASE_COLORS[chosenColor].name} ${SHAPES[chosenShape].name} (${est.totalDisplay})`);
+  }
+
+  /* --------------------------------------------------------------------------
+     5. Build All Interactive Controls Safely (Zero innerHTML)
      -------------------------------------------------------------------------- */
   function buildControls() {
     // Presets
@@ -506,6 +748,72 @@
           syncAllUI();
         });
         shapeWrap.appendChild(btn);
+      });
+    }
+
+    // Length Slider + Quick Tick Buttons
+    const lengthSlider = document.getElementById('length-slider');
+    if (lengthSlider) {
+      lengthSlider.addEventListener('input', () => {
+        const val = Number.parseInt(lengthSlider.value, 10);
+        if (Number.isInteger(val) && val >= 0 && val < LENGTHS.length) {
+          state.length = val;
+          syncAllUI();
+        }
+      });
+    }
+
+    const lengthTicksWrap = document.getElementById('length-ticks');
+    if (lengthTicksWrap) {
+      LENGTHS.forEach((len, idx) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'length-tick-btn';
+        btn.dataset.lengthIndex = String(idx);
+
+        const label = document.createElement('span');
+        label.textContent = len.name;
+
+        const price = document.createElement('span');
+        price.className = 'length-tick-price';
+        price.textContent = `$${len.price}`;
+
+        btn.appendChild(label);
+        btn.appendChild(price);
+        btn.addEventListener('click', () => {
+          state.length = idx;
+          syncAllUI();
+        });
+        lengthTicksWrap.appendChild(btn);
+      });
+    }
+
+    // Skin Tone Preview Buttons
+    const skinWrap = document.getElementById('skin-options');
+    if (skinWrap) {
+      SKIN_TONES.forEach((tone, idx) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'skin-btn';
+        btn.dataset.skinIndex = String(idx);
+        btn.setAttribute('aria-label', `${tone.name} skin tone`);
+
+        const dot = document.createElement('span');
+        dot.className = 'skin-dot';
+        dot.style.background = `radial-gradient(circle at 35% 30%, ${tone.light} 0%, ${tone.swatch} 60%, ${tone.dark} 100%)`;
+        dot.setAttribute('aria-hidden', 'true');
+
+        const label = document.createElement('span');
+        label.className = 'skin-label';
+        label.textContent = tone.name;
+
+        btn.appendChild(dot);
+        btn.appendChild(label);
+        btn.addEventListener('click', () => {
+          state.skinTone = idx;
+          syncAllUI();
+        });
+        skinWrap.appendChild(btn);
       });
     }
 
@@ -586,6 +894,14 @@
       });
     }
 
+    // Client Name input for PNG Consultation Card
+    const nameInput = document.getElementById('client-name-input');
+    if (nameInput) {
+      nameInput.addEventListener('input', () => {
+        state.clientName = sanitizeClientName(nameInput.value);
+      });
+    }
+
     // Nail selector pills
     document.querySelectorAll('.nail-pill').forEach((pill) => {
       pill.addEventListener('click', () => {
@@ -607,6 +923,7 @@
     const preset = PRESETS[presetIdx];
     if (!preset) return;
     state.shape = preset.shape;
+    state.length = preset.length;
     state.nails = preset.nails.map((n) => ({ ...n }));
     state.activePreset = presetIdx;
     syncAllUI();
@@ -673,6 +990,26 @@
     const shapeNameEl = document.getElementById('current-shape-name');
     if (shapeNameEl) shapeNameEl.textContent = SHAPES[state.shape].name;
 
+    // Length slider & ticks
+    const lengthSlider = document.getElementById('length-slider');
+    if (lengthSlider) lengthSlider.value = String(state.length);
+    document.querySelectorAll('[data-length-index]').forEach((btn) => {
+      const idx = Number.parseInt(btn.dataset.lengthIndex || '-1', 10);
+      btn.classList.toggle('is-active', idx === state.length);
+    });
+    const lengthNameEl = document.getElementById('current-length-name');
+    if (lengthNameEl) {
+      lengthNameEl.textContent = `${LENGTHS[state.length].name} · $${LENGTHS[state.length].price}`;
+    }
+
+    // Skin tone active state
+    document.querySelectorAll('[data-skin-index]').forEach((btn) => {
+      const idx = Number.parseInt(btn.dataset.skinIndex || '-1', 10);
+      btn.classList.toggle('is-active', idx === state.skinTone);
+    });
+    const skinNameEl = document.getElementById('current-skin-name');
+    if (skinNameEl) skinNameEl.textContent = SKIN_TONES[state.skinTone].name;
+
     // Color active state
     document.querySelectorAll('[data-color-index]').forEach((btn) => {
       const idx = Number.parseInt(btn.dataset.colorIndex || '-1', 10);
@@ -720,16 +1057,29 @@
       recipeEl.textContent = buildRecipeSummary();
     }
 
+    // Live Studio Price & Art Tier Estimate
+    const est = calculatePriceEstimate();
+    const tierBadgeEl = document.getElementById('estimate-tier-badge');
+    const breakdownEl = document.getElementById('estimate-breakdown');
+    const totalEl = document.getElementById('estimate-total');
+    if (tierBadgeEl) tierBadgeEl.textContent = est.badgeLabel;
+    if (breakdownEl) breakdownEl.textContent = est.breakdown;
+    if (totalEl) totalEl.textContent = est.totalDisplay;
+
     syncUrlHash();
   }
 
   function buildRecipeSummary() {
+    const lengthName = LENGTHS[state.length].name;
     const shapeName = SHAPES[state.shape].name;
     const uniqueColors = [...new Set(state.nails.map((n) => BASE_COLORS[n.color].name))];
     const uniqueFinishes = [...new Set(state.nails.map((n) => FINISHES[n.finish].name))];
     const uniqueDesigns = [...new Set(state.nails.map((n) => DESIGNS[n.design].name))];
 
-    const colorStr = uniqueColors.length <= 2 ? uniqueColors.join(' & ') : `${uniqueColors[0]} + ${uniqueColors.length - 1} more`;
+    const colorStr =
+      uniqueColors.length <= 2
+        ? uniqueColors.join(' & ')
+        : `${uniqueColors[0]} + ${uniqueColors.length - 1} more`;
     const finishStr = uniqueFinishes.length === 1 ? uniqueFinishes[0] : 'Mixed Finishes';
     const artNames = uniqueDesigns.filter((d) => d !== 'Solid Gel');
     const designStr =
@@ -739,28 +1089,31 @@
           ? artNames.join(' + ')
           : `${artNames[0]}, ${artNames[1]} + more`;
 
-    return `${shapeName} · ${colorStr} · ${finishStr} · ${designStr}`;
+    return `${lengthName} ${shapeName} · ${colorStr} · ${finishStr} · ${designStr}`;
   }
 
   /* --------------------------------------------------------------------------
-     4. Interactive Canvas Hit-Testing (Click/Tap/Hover Any Nail Directly)
+     6. Interactive Canvas Hit-Testing (Click/Tap/Hover Any Nail Directly)
      -------------------------------------------------------------------------- */
   function hitTestNail(canvas, clientX, clientY) {
     const rect = canvas.getBoundingClientRect();
     if (!rect.width || !rect.height) return -1;
     const x = ((clientX - rect.left) / rect.width) * 960;
     const y = ((clientY - rect.top) / rect.height) * 560;
+    const scale = animState.lengthScale;
 
     for (let i = 0; i < NAIL_LAYOUT.length; i += 1) {
       const slot = NAIL_LAYOUT[i];
+      const scaledH = slot.h * scale;
+      const shiftY = (slot.h - scaledH) * 0.5;
       const dx = x - slot.cx;
-      const dy = y - slot.cy;
+      const dy = y - (slot.cy + shiftY);
       const cos = Math.cos(-slot.rot);
       const sin = Math.sin(-slot.rot);
       const lx = dx * cos - dy * sin;
       const ly = dx * sin + dy * cos;
 
-      if (Math.abs(lx) <= slot.w * 0.62 && Math.abs(ly) <= slot.h * 0.62) {
+      if (Math.abs(lx) <= slot.w * 0.62 && Math.abs(ly) <= scaledH * 0.62) {
         return i;
       }
     }
@@ -794,13 +1147,21 @@
   }
 
   /* --------------------------------------------------------------------------
-     5. Action Buttons: Reset, Save High-Res PNG Card, Share & Copy Link
+     7. Action Buttons: Inspire Me, Reset, Save Consultation PNG Card, Share
      -------------------------------------------------------------------------- */
   function bindActionButtons() {
+    const inspireBtn = document.getElementById('inspire-me-btn');
+    if (inspireBtn) {
+      inspireBtn.addEventListener('click', () => {
+        randomizeSingleColorDesign();
+      });
+    }
+
     const resetBtn = document.getElementById('reset-design-btn');
     if (resetBtn) {
       resetBtn.addEventListener('click', () => {
         state.selectedTarget = 'all';
+        state.skinTone = 1;
         applyPreset(0);
       });
     }
@@ -827,44 +1188,72 @@
         showToast('Custom design link copied! Share it with Kristin.');
       });
     }
+
+    const modalCloseBtn = document.getElementById('save-modal-close');
+    if (modalCloseBtn) {
+      modalCloseBtn.addEventListener('click', () => closeSaveModal());
+    }
+
+    const saveModal = document.getElementById('save-modal');
+    if (saveModal) {
+      saveModal.addEventListener('click', (event) => {
+        if (event.target === saveModal) closeSaveModal();
+      });
+    }
+
+    const modalShareBtn = document.getElementById('modal-share-btn');
+    if (modalShareBtn) {
+      modalShareBtn.addEventListener('click', () => {
+        shareDesign();
+      });
+    }
+
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape') {
+        closeSaveModal();
+      }
+    });
   }
 
   function buildExportCanvas() {
     const exportCanvas = document.createElement('canvas');
     exportCanvas.width = 1400;
-    exportCanvas.height = 980;
+    exportCanvas.height = 1000;
     const ctx = exportCanvas.getContext('2d');
     if (!ctx) return null;
 
+    const est = calculatePriceEstimate();
+    const safeName = sanitizeClientName(state.clientName);
+
     // Background luxury gradient
-    const bgGrad = ctx.createRadialGradient(700, 390, 60, 700, 490, 780);
+    const bgGrad = ctx.createRadialGradient(700, 390, 60, 700, 500, 790);
     bgGrad.addColorStop(0, '#241d19');
     bgGrad.addColorStop(0.6, '#171311');
     bgGrad.addColorStop(1, '#110e0d');
     ctx.fillStyle = bgGrad;
-    ctx.fillRect(0, 0, 1400, 980);
+    ctx.fillRect(0, 0, 1400, 1000);
 
     // Subtle botanical sage & gold ambient glows
     const sageGlow = ctx.createRadialGradient(240, 220, 10, 240, 220, 340);
     sageGlow.addColorStop(0, 'rgba(142, 169, 141, 0.14)');
     sageGlow.addColorStop(1, 'rgba(142, 169, 141, 0)');
     ctx.fillStyle = sageGlow;
-    ctx.fillRect(0, 0, 1400, 980);
+    ctx.fillRect(0, 0, 1400, 1000);
 
     const goldGlow = ctx.createRadialGradient(1160, 240, 10, 1160, 240, 340);
     goldGlow.addColorStop(0, 'rgba(210, 178, 127, 0.14)');
     goldGlow.addColorStop(1, 'rgba(210, 178, 127, 0)');
     ctx.fillStyle = goldGlow;
-    ctx.fillRect(0, 0, 1400, 980);
+    ctx.fillRect(0, 0, 1400, 1000);
 
     // Outer hairline frame
     ctx.strokeStyle = 'rgba(210, 178, 127, 0.34)';
     ctx.lineWidth = 2;
-    ctx.strokeRect(32, 32, 1336, 916);
+    ctx.strokeRect(32, 32, 1336, 936);
 
     // Header diamond brand mark
     ctx.save();
-    ctx.translate(700, 82);
+    ctx.translate(700, 78);
     ctx.rotate(Math.PI / 4);
     ctx.strokeStyle = '#d2b27f';
     ctx.lineWidth = 2;
@@ -873,44 +1262,89 @@
     ctx.fillRect(-4, -4, 8, 8);
     ctx.restore();
 
-    // Brand Title
+    // Consultation Card Header
     ctx.textAlign = 'center';
     ctx.fillStyle = '#8ea98d';
     ctx.font = '700 16px "Plus Jakarta Sans", sans-serif';
-    ctx.fillText('CUSTOM GEL SET DESIGN', 700, 126);
+    ctx.fillText(
+      safeName ? `CONSULTATION CARD FOR ${safeName.toUpperCase()}` : 'CUSTOM GEL SET CONSULTATION CARD',
+      700,
+      122
+    );
 
     ctx.fillStyle = '#f7f2ea';
     ctx.font = '700 44px "Playfair Display", Georgia, serif';
-    ctx.fillText('Coffin Nails', 700, 176);
+    ctx.fillText('Coffin Nails', 700, 172);
 
-    // Render the 5 nails centered cleanly
+    // Render the 5 nails centered cleanly at exact selected length & skin tone
     ctx.save();
-    ctx.translate(104, 180);
-    ctx.scale(1.24, 1.24);
-    renderStudioNails(ctx, 960, 560, { exportMode: true, phase: 0.45 });
+    ctx.translate(114, 178);
+    ctx.scale(1.22, 1.22);
+    renderStudioNails(ctx, 960, 560, {
+      exportMode: true,
+      phase: 0.45,
+      lengthScale: LENGTHS[state.length].scale,
+    });
     ctx.restore();
 
-    // Bottom Recipe Panel
-    ctx.fillStyle = 'rgba(17, 14, 13, 0.72)';
-    ctx.fillRect(72, 792, 1256, 122);
-    ctx.strokeStyle = 'rgba(210, 178, 127, 0.24)';
+    // Bottom Consultation Recipe & Estimate Panel
+    ctx.fillStyle = 'rgba(17, 14, 13, 0.78)';
+    ctx.fillRect(72, 796, 1256, 138);
+    ctx.strokeStyle = 'rgba(142, 169, 141, 0.34)';
     ctx.lineWidth = 1.5;
-    ctx.strokeRect(72, 792, 1256, 122);
+    ctx.strokeRect(72, 796, 1256, 138);
 
     ctx.textAlign = 'center';
     ctx.fillStyle = '#d2b27f';
     ctx.font = '700 15px "Plus Jakarta Sans", sans-serif';
-    ctx.fillText('DESIGN RECIPE', 700, 826);
+    ctx.fillText(`ESTIMATED STUDIO TOTAL: ${est.totalDisplay}  ·  ${est.breakdown.toUpperCase()}`, 700, 832);
 
     ctx.fillStyle = '#f7f2ea';
     ctx.font = '600 22px "Plus Jakarta Sans", sans-serif';
-    ctx.fillText(buildRecipeSummary(), 700, 860);
+    ctx.fillText(buildRecipeSummary(), 700, 868);
 
     ctx.fillStyle = '#9c9082';
-    ctx.font = '500 15px "Plus Jakarta Sans", sans-serif';
-    ctx.fillText('Kristin Tackett  ·  Kingsport, TN  ·  @coffin.nails84  ·  trial87.github.io/coffin-nails', 700, 894);
+    ctx.font = '500 14px "Plus Jakarta Sans", sans-serif';
+    ctx.fillText(
+      'Estimate only (final quote confirmed by Kristin)  ·  Kristin Tackett  ·  Kingsport, TN  ·  @coffin.nails84',
+      700,
+      908
+    );
 
     return exportCanvas;
+  }
+
+  let currentDownloadBlobUrl = null;
+  let currentCardBlob = null;
+  let currentCardFilename = 'coffin-nails-consultation.png';
+
+  function closeSaveModal() {
+    const modal = document.getElementById('save-modal');
+    if (!modal) return;
+    modal.classList.remove('is-open');
+    modal.setAttribute('aria-hidden', 'true');
+  }
+
+  function triggerBlobDownload(blob, filename) {
+    if (!blob) return false;
+    try {
+      if (currentDownloadBlobUrl && typeof URL !== 'undefined' && typeof URL.revokeObjectURL === 'function') {
+        URL.revokeObjectURL(currentDownloadBlobUrl);
+      }
+      if (typeof URL !== 'undefined' && typeof URL.createObjectURL === 'function') {
+        currentDownloadBlobUrl = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.download = filename;
+        link.href = currentDownloadBlobUrl;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        return true;
+      }
+    } catch (_) {
+      return false;
+    }
+    return false;
   }
 
   function exportDesignCardPng() {
@@ -920,35 +1354,73 @@
       return;
     }
 
+    const slug = `${LENGTHS[state.length].id}-${SHAPES[state.shape].id}`;
+    currentCardFilename = `coffin-nails-consultation-${slug}.png`;
+
+    let dataUrl = '';
     try {
-      const dataUrl = exportCanvas.toDataURL('image/png');
-      const link = document.createElement('a');
-      link.download = `coffin-nails-custom-set-${SHAPES[state.shape].id}.png`;
-      link.href = dataUrl;
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
-      showToast('Saved your Coffin Nails PNG design card!');
+      dataUrl = exportCanvas.toDataURL('image/png');
     } catch (_) {
-      showToast('Please open in Safari or Chrome to download the PNG card.');
+      showToast('Could not render PNG on this device.');
+      return;
+    }
+
+    const openPreview = (blob) => {
+      currentCardBlob = blob || null;
+      const modal = document.getElementById('save-modal');
+      const previewImg = document.getElementById('saved-card-img');
+      const directDownloadLink = document.getElementById('modal-download-link');
+
+      if (previewImg && dataUrl.startsWith('data:image/png;base64,')) {
+        previewImg.setAttribute('src', dataUrl);
+      }
+
+      let downloaded = false;
+      if (blob) {
+        downloaded = triggerBlobDownload(blob, currentCardFilename);
+      }
+
+      if (directDownloadLink) {
+        directDownloadLink.setAttribute('download', currentCardFilename);
+        directDownloadLink.setAttribute('href', currentDownloadBlobUrl || dataUrl);
+      }
+
+      if (modal) {
+        modal.classList.add('is-open');
+        modal.setAttribute('aria-hidden', 'false');
+      }
+
+      showToast(
+        downloaded
+          ? 'Consultation card ready! Download started (or tap/hold image to save).'
+          : 'Consultation card ready! Press & hold the image or tap Save / Share.'
+      );
+    };
+
+    if (typeof exportCanvas.toBlob === 'function') {
+      exportCanvas.toBlob((blob) => {
+        openPreview(blob);
+      }, 'image/png');
+    } else {
+      openPreview(null);
     }
   }
 
   async function shareDesign() {
     const shareUrl = getCurrentShareUrl();
     const summary = buildRecipeSummary();
+    const est = calculatePriceEstimate();
 
     if (typeof navigator.share === 'function') {
-      // Attempt sharing the rendered PNG card alongside the link if supported
       try {
         const exportCanvas = buildExportCanvas();
         if (exportCanvas && typeof exportCanvas.toBlob === 'function') {
           const blob = await new Promise((resolve) => exportCanvas.toBlob(resolve, 'image/png'));
           if (blob && typeof File === 'function') {
-            const file = new File([blob], 'coffin-nails-design.png', { type: 'image/png' });
+            const file = new File([blob], 'coffin-nails-consultation.png', { type: 'image/png' });
             const sharePayload = {
               title: 'My Custom Coffin Nails Gel Set',
-              text: `${summary} — designed on Coffin Nails`,
+              text: `${summary} (Est. ${est.totalDisplay}) — designed on Coffin Nails`,
               url: shareUrl,
               files: [file],
             };
@@ -962,7 +1434,7 @@
 
         await navigator.share({
           title: 'My Custom Coffin Nails Gel Set',
-          text: `${summary} — designed on Coffin Nails`,
+          text: `${summary} (Est. ${est.totalDisplay}) — designed on Coffin Nails`,
           url: shareUrl,
         });
         showToast('Design link shared!');
@@ -1001,7 +1473,7 @@
   }
 
   /* --------------------------------------------------------------------------
-     6. High-Craft 60fps Canvas Nail Rendering Engine
+     8. High-Craft 60fps Canvas Nail Rendering Engine
      -------------------------------------------------------------------------- */
   function startRenderLoop() {
     const canvas = document.getElementById('nail-stage-canvas');
@@ -1020,7 +1492,7 @@
         canvas.height = targetH;
       }
 
-      // Smoothly interpolate per-nail hover/selection lift
+      // Smoothly interpolate per-nail hover/selection lift & length slider scale
       for (let i = 0; i < 5; i += 1) {
         const isSelected = state.selectedTarget === i;
         const isHovered = state.hoveredNail === i;
@@ -1028,7 +1500,11 @@
         animState.lifts[i] += (targetLift - animState.lifts[i]) * 0.16;
       }
 
-      if (!animState.reducedMotion) {
+      const targetScale = LENGTHS[state.length].scale;
+      if (animState.reducedMotion) {
+        animState.lengthScale = targetScale;
+      } else {
+        animState.lengthScale += (targetScale - animState.lengthScale) * 0.18;
         animState.shimmerPhase = (animState.shimmerPhase + 0.008) % (Math.PI * 2);
       }
 
@@ -1038,6 +1514,7 @@
       renderStudioNails(ctx, 960, 560, {
         exportMode: false,
         phase: (Math.sin(animState.shimmerPhase) + 1) * 0.5,
+        lengthScale: animState.lengthScale,
       });
       ctx.restore();
 
@@ -1050,6 +1527,8 @@
   function renderStudioNails(ctx, stageW, stageH, opts) {
     const exportMode = Boolean(opts && opts.exportMode);
     const phase = opts ? opts.phase : 0.5;
+    const lengthScale = opts && typeof opts.lengthScale === 'number' ? opts.lengthScale : LENGTHS[state.length].scale;
+    const skin = SKIN_TONES[state.skinTone] || SKIN_TONES[1];
 
     // Subtle luxury studio tray arc behind fingers
     const cushionGrad = ctx.createRadialGradient(stageW * 0.5, stageH * 0.86, 40, stageW * 0.5, stageH * 0.78, 420);
@@ -1065,8 +1544,8 @@
     ctx.strokeStyle = 'rgba(210, 178, 127, 0.14)';
     ctx.lineWidth = 1;
     ctx.beginPath();
-    ctx.moveTo(70, stageH - 42);
-    ctx.lineTo(stageW - 70, stageH - 42);
+    ctx.moveTo(70, stageH - 36);
+    ctx.lineTo(stageW - 70, stageH - 36);
     ctx.stroke();
 
     for (let i = 0; i < 5; i += 1) {
@@ -1076,17 +1555,25 @@
       const isSelected = !exportMode && state.selectedTarget === i;
       const isHovered = !exportMode && state.hoveredNail === i;
 
+      // Anchor cuticle bottom so nails extend naturally upward with the length slider
+      const scaledH = slot.h * lengthScale;
+      const shiftY = (slot.h - scaledH) * 0.5;
+
       ctx.save();
       ctx.translate(slot.cx, slot.cy - lift);
       ctx.rotate(slot.rot);
 
-      // Soft studio fingertip pedestal beneath nail
-      drawFingerPedestal(ctx, slot.w, slot.h);
+      // Soft studio fingertip pedestal in selected skin tone
+      drawFingerPedestal(ctx, slot.w, slot.h, skin);
+
+      // Draw nail anchored cleanly at the cuticle
+      ctx.save();
+      ctx.translate(0, shiftY);
 
       // Selection or hover champagne aura
       if (isSelected || isHovered) {
         ctx.save();
-        buildNailPath(ctx, slot.w + 10, slot.h + 10, state.shape);
+        buildNailPath(ctx, slot.w + 10, scaledH + 10, state.shape);
         ctx.strokeStyle = isSelected ? '#e6cca0' : 'rgba(210, 178, 127, 0.55)';
         ctx.lineWidth = isSelected ? 2.5 : 1.5;
         ctx.shadowColor = isSelected ? 'rgba(210, 178, 127, 0.65)' : 'rgba(210, 178, 127, 0.35)';
@@ -1097,36 +1584,38 @@
 
       // Drop shadow under sculpted nail
       ctx.save();
-      ctx.shadowColor = 'rgba(0, 0, 0, 0.58)';
-      ctx.shadowBlur = 22;
-      ctx.shadowOffsetY = 12;
-      buildNailPath(ctx, slot.w, slot.h, state.shape);
+      ctx.shadowColor = 'rgba(0, 0, 0, 0.52)';
+      ctx.shadowBlur = 18;
+      ctx.shadowOffsetY = 10;
+      buildNailPath(ctx, slot.w, scaledH, state.shape);
       ctx.fillStyle = BASE_COLORS[nail.color].dark;
       ctx.fill();
       ctx.restore();
 
       // Clipped nail interior: base gel + finish + art + specular top coat
       ctx.save();
-      buildNailPath(ctx, slot.w, slot.h, state.shape);
+      buildNailPath(ctx, slot.w, scaledH, state.shape);
       ctx.clip();
 
-      drawBaseGel(ctx, slot.w, slot.h, BASE_COLORS[nail.color]);
-      drawFinishUnderlay(ctx, slot.w, slot.h, FINISHES[nail.finish].id, BASE_COLORS[nail.color], phase);
-      drawNailArt(ctx, slot.w, slot.h, DESIGNS[nail.design].id, ACCENT_COLORS[nail.accent], BASE_COLORS[nail.color]);
-      drawTopCoatLighting(ctx, slot.w, slot.h, FINISHES[nail.finish].id);
+      drawBaseGel(ctx, slot.w, scaledH, BASE_COLORS[nail.color]);
+      drawFinishUnderlay(ctx, slot.w, scaledH, FINISHES[nail.finish].id, BASE_COLORS[nail.color], phase);
+      drawNailArt(ctx, slot.w, scaledH, DESIGNS[nail.design].id, ACCENT_COLORS[nail.accent], BASE_COLORS[nail.color]);
+      drawTopCoatLighting(ctx, slot.w, scaledH, FINISHES[nail.finish].id);
 
       ctx.restore();
 
       // Subtle sculpted rim highlight
       ctx.save();
-      buildNailPath(ctx, slot.w, slot.h, state.shape);
-      ctx.strokeStyle = 'rgba(255, 250, 242, 0.22)';
+      buildNailPath(ctx, slot.w, scaledH, state.shape);
+      ctx.strokeStyle = 'rgba(255, 250, 242, 0.24)';
       ctx.lineWidth = 1.25;
       ctx.stroke();
       ctx.restore();
 
-      // Minimal finger caption below nail
-      ctx.fillStyle = isSelected ? '#e6cca0' : 'rgba(206, 196, 183, 0.65)';
+      ctx.restore(); // End cuticle-anchored nail transform
+
+      // Minimal finger caption below cuticle
+      ctx.fillStyle = isSelected ? '#e6cca0' : 'rgba(206, 196, 183, 0.72)';
       ctx.font = `${isSelected ? '700' : '600'} 12px "Plus Jakarta Sans", sans-serif`;
       ctx.textAlign = 'center';
       ctx.fillText(NAIL_NAMES[i].toUpperCase(), 0, slot.h * 0.5 + 48);
@@ -1135,30 +1624,38 @@
     }
   }
 
-  function drawFingerPedestal(ctx, w, h) {
+  function drawFingerPedestal(ctx, w, h, skin) {
     const fw = w * 1.18;
-    const topY = h * 0.04;
-    const botY = h * 0.92;
+    const topY = h * 0.05;
+    const botY = h * 0.94;
     const grad = ctx.createLinearGradient(-fw * 0.5, 0, fw * 0.5, 0);
-    grad.addColorStop(0, '#2a211d');
-    grad.addColorStop(0.35, '#463730');
-    grad.addColorStop(0.55, '#514038');
-    grad.addColorStop(1, '#241c19');
+    grad.addColorStop(0, skin.dark);
+    grad.addColorStop(0.28, skin.mid);
+    grad.addColorStop(0.52, skin.light);
+    grad.addColorStop(0.76, skin.mid);
+    grad.addColorStop(1, skin.dark);
 
     ctx.save();
     ctx.beginPath();
     ctx.moveTo(-fw * 0.5, botY);
-    ctx.lineTo(-fw * 0.48, topY + 28);
-    ctx.quadraticCurveTo(0, topY - 12, fw * 0.48, topY + 28);
+    ctx.lineTo(-fw * 0.48, topY + 26);
+    ctx.quadraticCurveTo(0, topY - 12, fw * 0.48, topY + 26);
     ctx.lineTo(fw * 0.5, botY);
     ctx.closePath();
     ctx.fillStyle = grad;
     ctx.fill();
 
+    // Subtle cuticle fold shadow right beneath nail base
+    const cutFold = ctx.createRadialGradient(0, h * 0.52, 4, 0, h * 0.52, w * 0.55);
+    cutFold.addColorStop(0, 'rgba(0, 0, 0, 0.24)');
+    cutFold.addColorStop(1, 'rgba(0, 0, 0, 0)');
+    ctx.fillStyle = cutFold;
+    ctx.fillRect(-fw * 0.5, h * 0.35, fw, h * 0.3);
+
     // Fade softly into dark velvet studio bottom
-    const fadeGrad = ctx.createLinearGradient(0, h * 0.48, 0, botY);
+    const fadeGrad = ctx.createLinearGradient(0, h * 0.56, 0, botY);
     fadeGrad.addColorStop(0, 'rgba(20, 16, 15, 0)');
-    fadeGrad.addColorStop(1, 'rgba(20, 16, 15, 0.95)');
+    fadeGrad.addColorStop(1, 'rgba(20, 16, 15, 0.96)');
     ctx.fillStyle = fadeGrad;
     ctx.fill();
     ctx.restore();
@@ -1200,18 +1697,17 @@
       ctx.quadraticCurveTo(-hw, -hh, -hw + r, -hh);
     } else {
       // Short Oval: compact refined silhouette
-      const sh = hh * 0.82;
-      ctx.moveTo(0, -sh + 14);
-      ctx.bezierCurveTo(hw * 0.78, -sh + 14, hw * 0.98, -sh * 0.15, hw * 0.95, hh * 0.58);
+      const sh = hh * 0.86;
+      ctx.moveTo(0, -sh + 10);
+      ctx.bezierCurveTo(hw * 0.78, -sh + 10, hw * 0.98, -sh * 0.15, hw * 0.95, hh * 0.58);
       ctx.bezierCurveTo(hw * 0.9, hh * 0.94, hw * 0.42, hh, 0, hh);
       ctx.bezierCurveTo(-hw * 0.42, hh, -hw * 0.9, hh * 0.94, -hw * 0.95, hh * 0.58);
-      ctx.bezierCurveTo(-hw * 0.98, -sh * 0.15, -hw * 0.78, -sh + 14, 0, -sh + 14);
+      ctx.bezierCurveTo(-hw * 0.98, -sh * 0.15, -hw * 0.78, -sh + 10, 0, -sh + 10);
     }
     ctx.closePath();
   }
 
   function drawBaseGel(ctx, w, h, color) {
-    // 3D cylindrical gel shading
     const grad = ctx.createLinearGradient(-w * 0.5, 0, w * 0.5, 0);
     grad.addColorStop(0, color.dark);
     grad.addColorStop(0.24, color.hex);
@@ -1221,7 +1717,6 @@
     ctx.fillStyle = grad;
     ctx.fillRect(-w * 0.6, -h * 0.6, w * 1.2, h * 1.2);
 
-    // Subtle cuticle depth shading
     const cutGrad = ctx.createLinearGradient(0, h * 0.5, 0, -h * 0.1);
     cutGrad.addColorStop(0, 'rgba(0, 0, 0, 0.24)');
     cutGrad.addColorStop(0.45, 'rgba(0, 0, 0, 0.04)');
@@ -1232,7 +1727,6 @@
 
   function drawFinishUnderlay(ctx, w, h, finishId, baseColor, phase) {
     if (finishId === 'cateye') {
-      // Diagonal velvet magnetic shimmer band
       const shift = (phase - 0.5) * 26;
       const catGrad = ctx.createLinearGradient(-w * 0.55, -h * 0.45 + shift, w * 0.55, h * 0.35 + shift);
       catGrad.addColorStop(0, 'rgba(255, 255, 255, 0)');
@@ -1243,7 +1737,6 @@
       ctx.fillStyle = catGrad;
       ctx.fillRect(-w * 0.6, -h * 0.6, w * 1.2, h * 1.2);
 
-      // Fine magnetic micro-sparkles
       ctx.fillStyle = 'rgba(255, 252, 245, 0.45)';
       const dots = [
         [-0.22, -0.18], [-0.08, -0.05], [0.12, 0.06], [0.24, 0.18],
@@ -1256,7 +1749,6 @@
         ctx.fill();
       });
     } else if (finishId === 'chrome') {
-      // Glazed pearl chrome iridescence
       const chromeGrad = ctx.createLinearGradient(-w * 0.5, -h * 0.5, w * 0.5, h * 0.5);
       chromeGrad.addColorStop(0, 'rgba(255, 255, 255, 0.42)');
       chromeGrad.addColorStop(0.3, 'rgba(232, 214, 248, 0.24)');
@@ -1266,7 +1758,6 @@
       ctx.fillStyle = chromeGrad;
       ctx.fillRect(-w * 0.6, -h * 0.6, w * 1.2, h * 1.2);
     } else if (finishId === 'matte') {
-      // Soft velvety satin diffusion
       const matteGrad = ctx.createRadialGradient(-w * 0.1, -h * 0.15, 6, 0, 0, h * 0.65);
       matteGrad.addColorStop(0, 'rgba(255, 255, 255, 0.14)');
       matteGrad.addColorStop(0.65, 'rgba(255, 255, 255, 0.02)');
@@ -1282,7 +1773,6 @@
 
     ctx.save();
     if (designId === 'metallic-tips') {
-      // Sculpted molten chrome tip (inspired by Hero set)
       const tipGrad = ctx.createLinearGradient(-w * 0.4, -h * 0.52, w * 0.4, -h * 0.18);
       tipGrad.addColorStop(0, accent.dark);
       tipGrad.addColorStop(0.35, accent.light);
@@ -1298,7 +1788,6 @@
       ctx.closePath();
       ctx.fill();
 
-      // Delicate molten highlight line along edge
       ctx.strokeStyle = accent.light;
       ctx.lineWidth = 2.4;
       ctx.beginPath();
@@ -1306,7 +1795,6 @@
       ctx.bezierCurveTo(-w * 0.16, -h * 0.18, w * 0.16, -h * 0.18, w * 0.45, -h * 0.26);
       ctx.stroke();
     } else if (designId === 'flames') {
-      // Layered retro flames climbing upward
       const flameGrad = ctx.createLinearGradient(0, h * 0.5, 0, -h * 0.35);
       flameGrad.addColorStop(0, accent.dark);
       flameGrad.addColorStop(0.55, accent.hex);
@@ -1324,7 +1812,6 @@
       ctx.closePath();
       ctx.fill();
 
-      // Inner bright tongue
       ctx.fillStyle = 'rgba(255, 245, 224, 0.32)';
       ctx.beginPath();
       ctx.moveTo(-w * 0.28, h * 0.52);
@@ -1333,13 +1820,11 @@
       ctx.closePath();
       ctx.fill();
     } else if (designId === 'cherries') {
-      // Twin glossy cherries + stems + sage leaf
       const drawCherryPair = (ox, oy, scale) => {
         ctx.save();
         ctx.translate(ox, oy);
         ctx.scale(scale, scale);
 
-        // Stems
         ctx.strokeStyle = '#6f946d';
         ctx.lineWidth = 2.4;
         ctx.lineCap = 'round';
@@ -1350,13 +1835,11 @@
         ctx.quadraticCurveTo(10, -10, 2, -24);
         ctx.stroke();
 
-        // Leaf
         ctx.fillStyle = '#8ea98d';
         ctx.beginPath();
         ctx.ellipse(10, -21, 9, 4.2, -0.35, 0, Math.PI * 2);
         ctx.fill();
 
-        // Two cherries
         [[-11, 12], [11, 15]].forEach(([cx, cy]) => {
           const cGrad = ctx.createRadialGradient(cx - 3, cy - 3, 1, cx, cy, 11);
           cGrad.addColorStop(0, accent.light);
@@ -1375,14 +1858,13 @@
         ctx.restore();
       };
 
-      drawCherryPair(-w * 0.04, -h * 0.05, 0.98);
-      drawCherryPair(w * 0.06, h * 0.28, 0.72);
+      drawCherryPair(-w * 0.04, -h * 0.05, 0.94);
+      drawCherryPair(w * 0.06, h * 0.26, 0.7);
     } else if (designId === 'checkerboard') {
-      // Crisp retro checkerboard pattern
       const cell = Math.max(13, Math.round(w / 5.2));
       ctx.fillStyle = accent.hex;
       ctx.globalAlpha = 0.88;
-      for (let row = -8; row <= 8; row += 1) {
+      for (let row = -10; row <= 10; row += 1) {
         for (let col = -4; col <= 4; col += 1) {
           if ((row + col) % 2 === 0) {
             ctx.fillRect(col * cell - cell * 0.5, row * cell - cell * 0.5, cell, cell);
@@ -1391,7 +1873,6 @@
       }
       ctx.globalAlpha = 1;
     } else if (designId === 'pinstripes') {
-      // Ultra-clean luxury pinstripes
       const count = 5;
       const gap = w / (count + 1);
       ctx.strokeStyle = accent.hex;
@@ -1404,7 +1885,6 @@
         ctx.stroke();
       }
     } else if (designId === 'polka-dots') {
-      // Playful luxury staggered polka dots
       const spacingX = w * 0.28;
       const spacingY = h * 0.16;
       for (let row = -3; row <= 3; row += 1) {
@@ -1424,7 +1904,6 @@
         }
       }
     } else if (designId === 'pearl-flower') {
-      // Sculpted 3D 5-petal raised flowers with pearl centers
       const drawBloom = (cx, cy, r) => {
         ctx.save();
         ctx.translate(cx, cy);
@@ -1448,7 +1927,6 @@
           ctx.fill();
           ctx.restore();
         }
-        // Center gold/pearl bead
         const beadGrad = ctx.createRadialGradient(-2, -2, 1, 0, 0, r * 0.42);
         beadGrad.addColorStop(0, '#fffaf0');
         beadGrad.addColorStop(0.6, '#e2c38b');
@@ -1462,7 +1940,6 @@
 
       drawBloom(-w * 0.08, -h * 0.1, 14);
       drawBloom(w * 0.14, h * 0.18, 11);
-      // Companion tiny pearls
       ctx.fillStyle = '#f8f4ee';
       [
         [w * 0.16, -h * 0.26, 3],
@@ -1474,7 +1951,6 @@
         ctx.fill();
       });
     } else if (designId === 'botanical') {
-      // Delicate botanical leafy sprig + wildflower buds
       ctx.strokeStyle = accent.hex;
       ctx.lineWidth = 2;
       ctx.lineCap = 'round';
@@ -1501,13 +1977,11 @@
         ctx.restore();
       });
 
-      // Tiny gold/light flower bud at tip
       ctx.fillStyle = accent.light;
       ctx.beginPath();
       ctx.arc(w * 0.06, -h * 0.37, 4.2, 0, Math.PI * 2);
       ctx.fill();
     } else if (designId === 'starfish') {
-      // Coastal sculpted starfish + tiny ocean pearls
       ctx.save();
       ctx.translate(0, -h * 0.02);
       ctx.shadowColor = 'rgba(0, 0, 0, 0.32)';
@@ -1522,7 +1996,7 @@
 
       ctx.beginPath();
       for (let i = 0; i < 10; i += 1) {
-        const radius = i % 2 === 0 ? 28 : 11;
+        const radius = i % 2 === 0 ? 27 : 10.5;
         const angle = (i * Math.PI) / 5 - Math.PI / 2;
         const sx = Math.cos(angle) * radius;
         const sy = Math.sin(angle) * radius;
@@ -1532,12 +2006,11 @@
       ctx.closePath();
       ctx.fill();
 
-      // Texture dots along starfish arms
       ctx.shadowBlur = 0;
       ctx.fillStyle = 'rgba(255, 252, 244, 0.72)';
       for (let arm = 0; arm < 5; arm += 1) {
         const ang = (arm * Math.PI * 2) / 5 - Math.PI / 2;
-        [9, 16, 22].forEach((dist) => {
+        [9, 15, 21].forEach((dist) => {
           ctx.beginPath();
           ctx.arc(Math.cos(ang) * dist, Math.sin(ang) * dist, 1.5, 0, Math.PI * 2);
           ctx.fill();
@@ -1545,7 +2018,6 @@
       }
       ctx.restore();
 
-      // Companion sea pearls
       ctx.fillStyle = '#f8f4ee';
       [
         [-w * 0.2, -h * 0.28, 3.2],
@@ -1557,7 +2029,6 @@
         ctx.fill();
       });
     } else if (designId === 'gold-flakes') {
-      // Organic metallic foil leaf shards
       const shards = [
         [-0.24, -0.32, 13, 7, 0.4],
         [0.14, -0.24, 15, 8, -0.5],
@@ -1584,7 +2055,6 @@
         ctx.restore();
       });
     } else if (designId === 'snowflake') {
-      // Crisp 6-point winter crystal + tiny snow dots
       const drawFlake = (cx, cy, r) => {
         ctx.save();
         ctx.translate(cx, cy);
@@ -1627,7 +2097,6 @@
 
   function drawTopCoatLighting(ctx, w, h, finishId) {
     if (finishId === 'matte') {
-      // Subtle edge softness only for matte top coat
       const edgeShadow = ctx.createLinearGradient(-w * 0.5, 0, w * 0.5, 0);
       edgeShadow.addColorStop(0, 'rgba(0, 0, 0, 0.22)');
       edgeShadow.addColorStop(0.18, 'rgba(0, 0, 0, 0)');
@@ -1638,7 +2107,6 @@
       return;
     }
 
-    // Liquid-glass primary specular highlight streak down left apex
     ctx.save();
     const glossGrad = ctx.createLinearGradient(-w * 0.26, -h * 0.42, -w * 0.04, h * 0.32);
     glossGrad.addColorStop(0, 'rgba(255, 255, 255, 0.52)');
@@ -1649,13 +2117,11 @@
     ctx.ellipse(-w * 0.2, -h * 0.06, w * 0.11, h * 0.36, -0.06, 0, Math.PI * 2);
     ctx.fill();
 
-    // Secondary crisp right-edge rim catchlight
     ctx.fillStyle = 'rgba(255, 255, 255, 0.16)';
     ctx.beginPath();
     ctx.ellipse(w * 0.31, -h * 0.04, w * 0.045, h * 0.3, 0.06, 0, Math.PI * 2);
     ctx.fill();
 
-    // Subtle tip gleam
     ctx.fillStyle = 'rgba(255, 255, 255, 0.22)';
     ctx.beginPath();
     ctx.ellipse(0, -h * 0.41, w * 0.2, h * 0.03, 0, 0, Math.PI * 2);
@@ -1664,7 +2130,7 @@
   }
 
   /* --------------------------------------------------------------------------
-     7. Toast Helper
+     9. Toast Helper
      -------------------------------------------------------------------------- */
   let toastTimer = null;
   function showToast(message) {

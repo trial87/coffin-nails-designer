@@ -4,17 +4,17 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Coffin Nails — Custom Gel Nail Designer</title>
-  <meta name="description" content="Design your own custom gel nail set with Coffin Nails colors, shapes, cat-eye finishes, and nail art—then save or share your design straight with Kristin Tackett in Kingsport, TN.">
+  <meta name="description" content="Design your own custom gel nail set with Coffin Nails colors, lengths, shapes, skin tones, cat-eye finishes, and nail art—with live price estimates to save or share with Kristin Tackett in Kingsport, TN.">
   <meta name="theme-color" content="#110e0d">
   <meta name="referrer" content="no-referrer">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; frame-src 'none'; connect-src 'none'; object-src 'none'; base-uri 'self'; form-action 'none'; upgrade-insecure-requests">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; frame-src 'none'; connect-src 'none'; object-src 'none'; base-uri 'self'; form-action 'none'; upgrade-insecure-requests">
 
   <!-- Social / Link Preview Cover -->
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://trial87.github.io/coffin-nails-designer/">
   <meta property="og:site_name" content="Coffin Nails">
   <meta property="og:title" content="Coffin Nails — Custom Gel Nail Designer">
-  <meta property="og:description" content="Create your custom gel nail set with colors, cat-eye finishes, flames, florals, and patterns—then save or share it with Kristin.">
+  <meta property="og:description" content="Create your custom gel nail set with colors, lengths, cat-eye finishes, florals, and live price estimates—then save or share it with Kristin.">
   <meta property="og:image" content="https://trial87.github.io/coffin-nails-designer/assets/link-cover.jpg">
   <meta property="og:image:type" content="image/jpeg">
   <meta property="og:image:width" content="1024">
@@ -22,7 +22,7 @@
   <meta property="og:image:alt" content="Coffin Nails Custom Gel Nail Designer">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Coffin Nails — Custom Gel Nail Designer">
-  <meta name="twitter:description" content="Design, save, and share your custom gel nail set with Coffin Nails in Kingsport, TN.">
+  <meta name="twitter:description" content="Design, preview, save, and share your custom gel nail set with Coffin Nails in Kingsport, TN.">
   <meta name="twitter:image" content="https://trial87.github.io/coffin-nails-designer/assets/link-cover.jpg">
 
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23110e0d'/%3E%3Crect x='9' y='9' width='14' height='14' transform='rotate(45 16 16)' fill='none' stroke='%23d2b27f' stroke-width='2'/%3E%3Crect x='13.5' y='13.5' width='5' height='5' transform='rotate(45 16 16)' fill='%238ea98d'/%3E%3C/svg%3E">
@@ -32,7 +32,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;1,600;1,700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 
-  <link rel="stylesheet" href="styles.css?v=1">
+  <link rel="stylesheet" href="styles.css?v=2">
 </head>
 <body>
   <!-- Subtle ambient grain texture -->
@@ -82,22 +82,30 @@
           <h1 class="studio-title">Design Your <em>Custom Set.</em></h1>
         </div>
         <p class="studio-subtitle">
-          Tap a preset or customize all 5 nails one by one. Save your design card or share the link straight with Kristin before your appointment.
+          Pick a preset, hit Inspire Me for a matching single-color set, or customize every nail with live studio price estimates—then save your card for Kristin.
         </p>
       </section>
 
-      <!-- Quick Starter Presets (Inspired by Kristin's Real Sets) -->
-      <section class="presets-bar" aria-label="Starter design presets">
+      <!-- Quick Starter Presets + Single-Color Inspire Me Randomizer -->
+      <section class="presets-bar" aria-label="Starter design presets and randomizer">
         <div class="presets-header">
           <span class="panel-label">Studio Presets</span>
-          <button type="button" class="text-action-btn" id="reset-design-btn">Reset to Default</button>
+          <div class="presets-header-actions">
+            <button type="button" class="inspire-btn" id="inspire-me-btn">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M12 2l2.2 6.8L21 11l-6.8 2.2L12 20l-2.2-6.8L3 11l6.8-2.2L12 2z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/>
+              </svg>
+              <span>Inspire Me</span>
+            </button>
+            <button type="button" class="text-action-btn" id="reset-design-btn">Reset</button>
+          </div>
         </div>
         <div class="presets-row" id="presets-container" role="group" aria-label="Quick design presets"></div>
       </section>
 
       <!-- Main Split Workspace: Live Interactive Hand Stage + Simple Controls -->
       <section class="workspace-grid" aria-label="Interactive nail customization workspace">
-        <!-- Left Column: Interactive 5-Nail Canvas Stage + Target Selector + Save/Share -->
+        <!-- Left Column: Interactive 5-Nail Canvas Stage + Target Selector + Price Estimate + Save/Share -->
         <div class="stage-column">
           <div class="stage-card">
             <div class="stage-topbar">
@@ -142,12 +150,40 @@
             <!-- Live Set Recipe Summary -->
             <div class="recipe-bar" aria-live="polite">
               <span class="recipe-label">Your Recipe</span>
-              <p class="recipe-text" id="recipe-summary">Coffin · Sheer Blush · Cat-Eye · Metallic Tips</p>
+              <p class="recipe-text" id="recipe-summary">Medium Coffin · Sheer Blush · Velvet Cat-Eye · Metallic Tips</p>
+            </div>
+
+            <!-- Live Studio Price & Art Tier Estimate -->
+            <div class="estimate-bar" aria-live="polite">
+              <div class="estimate-left">
+                <div class="estimate-title-row">
+                  <span class="estimate-kicker">Estimated Studio Price</span>
+                  <span class="tier-badge" id="estimate-tier-badge">Dominion Art</span>
+                </div>
+                <p class="estimate-breakdown" id="estimate-breakdown">Medium Extensions ($55) + Dominion Art (+$10)</p>
+              </div>
+              <div class="estimate-right">
+                <span class="estimate-total" id="estimate-total">$65</span>
+                <span class="estimate-disclaimer">Estimate &middot; Final by Kristin</span>
+              </div>
             </div>
           </div>
 
-          <!-- Save & Share Action Card -->
+          <!-- Send-to-Kristin Consultation Card + Save & Share -->
           <div class="export-card">
+            <div class="client-name-row">
+              <label class="client-name-label" for="client-name-input">Name for Consultation Card <span class="optional-tag">(Optional)</span></label>
+              <input
+                type="text"
+                id="client-name-input"
+                class="client-name-input"
+                maxlength="28"
+                autocomplete="off"
+                spellcheck="false"
+                placeholder="e.g. Sarah — printed on your saved PNG card"
+              >
+            </div>
+
             <div class="export-actions">
               <button type="button" class="btn btn-primary" id="save-png-btn">
                 <svg width="17" height="17" viewBox="0 0 24 24" fill="none" aria-hidden="true">
@@ -175,7 +211,7 @@
               </button>
             </div>
             <p class="export-note">
-              Save your PNG card or copy the link to bring your custom set to Kristin at <strong>Coffin Nails</strong>.
+              Your PNG consultation card includes your nails, length, estimated art tier, and price to send straight to Kristin at <strong>Coffin Nails</strong>.
             </p>
           </div>
         </div>
@@ -191,37 +227,67 @@
             <div class="chip-grid chip-grid-4" id="shape-options" role="group" aria-label="Nail shape"></div>
           </div>
 
-          <!-- 2. Gel Base Color -->
+          <!-- 2. Nail Length Slider (with Live Extension Pricing) -->
           <div class="control-group">
             <div class="control-head">
-              <span class="panel-label">2. Gel Color</span>
+              <span class="panel-label">2. Nail Length</span>
+              <span class="control-current" id="current-length-name">Medium · $55</span>
+            </div>
+            <div class="length-slider-wrap">
+              <input
+                type="range"
+                id="length-slider"
+                class="length-slider"
+                min="0"
+                max="3"
+                step="1"
+                value="1"
+                aria-label="Nail length from Short to XL"
+              >
+              <div class="length-ticks" id="length-ticks" role="group" aria-label="Quick length buttons"></div>
+            </div>
+          </div>
+
+          <!-- 3. Skin Tone Preview -->
+          <div class="control-group">
+            <div class="control-head">
+              <span class="panel-label">3. Skin Tone Preview</span>
+              <span class="control-current" id="current-skin-name">Warm Light</span>
+            </div>
+            <div class="skin-grid" id="skin-options" role="group" aria-label="Hand skin tone preview"></div>
+          </div>
+
+          <!-- 4. Gel Base Color -->
+          <div class="control-group">
+            <div class="control-head">
+              <span class="panel-label">4. Gel Color</span>
               <span class="control-current" id="current-color-name">Sheer Blush</span>
             </div>
             <div class="swatch-grid" id="color-options" role="group" aria-label="Base gel color"></div>
           </div>
 
-          <!-- 3. Gel Finish -->
+          <!-- 5. Gel Finish -->
           <div class="control-group">
             <div class="control-head">
-              <span class="panel-label">3. Gel Finish</span>
+              <span class="panel-label">5. Gel Finish</span>
               <span class="control-current" id="current-finish-name">Velvet Cat-Eye</span>
             </div>
             <div class="chip-grid chip-grid-2" id="finish-options" role="group" aria-label="Gel finish"></div>
           </div>
 
-          <!-- 4. Nail Art Design -->
+          <!-- 6. Nail Art Design -->
           <div class="control-group">
             <div class="control-head">
-              <span class="panel-label">4. Nail Art</span>
+              <span class="panel-label">6. Nail Art</span>
               <span class="control-current" id="current-design-name">Metallic Tips</span>
             </div>
             <div class="design-grid" id="design-options" role="group" aria-label="Nail art design"></div>
           </div>
 
-          <!-- 5. Art Accent Color -->
+          <!-- 7. Art Accent Color -->
           <div class="control-group" id="accent-group">
             <div class="control-head">
-              <span class="panel-label">5. Art Accent Color</span>
+              <span class="panel-label">7. Art Accent Color</span>
               <span class="control-current" id="current-accent-name">Liquid Silver</span>
             </div>
             <div class="accent-grid" id="accent-options" role="group" aria-label="Art accent color"></div>
@@ -231,7 +297,7 @@
           <div class="book-strip">
             <div>
               <span class="panel-label">Love Your Set?</span>
-              <p class="book-strip-text">Save your PNG or link, then book your gel appointment with Kristin.</p>
+              <p class="book-strip-text">Save your PNG consultation card or link, then book your gel appointment with Kristin.</p>
             </div>
             <div class="book-strip-links">
               <a href="https://book.squareup.com/appointments/xodmbn3dr0j5xn/location/LEVC0820J9NPJ/services" class="btn btn-sage btn-sm" id="book-set-btn" data-config-href="bookingUrl" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer">Book Now</a>
@@ -260,9 +326,29 @@
     </div>
   </footer>
 
+  <!-- Consultation Card Save Preview Modal (guarantees 1-tap or long-press PNG save on all phones & browsers) -->
+  <div class="save-modal" id="save-modal" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="save-modal-title">
+    <div class="save-modal-panel">
+      <div class="save-modal-head">
+        <h2 class="save-modal-title" id="save-modal-title">Your Consultation Card</h2>
+        <button type="button" class="save-modal-close" id="save-modal-close" aria-label="Close saved card preview">&times;</button>
+      </div>
+      <p class="save-modal-hint">
+        On iPhone or in-app browsers, <strong>press &amp; hold the card below → Save to Photos</strong>, or tap Download / Share below.
+      </p>
+      <div class="save-modal-img-wrap">
+        <img src="" alt="Your custom Coffin Nails consultation card" id="saved-card-img" class="save-modal-img">
+      </div>
+      <div class="save-modal-actions">
+        <a href="#" download="coffin-nails-consultation.png" class="btn btn-primary" id="modal-download-link">Download PNG</a>
+        <button type="button" class="btn btn-sage" id="modal-share-btn">Save to Photos / Share</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Subtle toast notification -->
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-  <script src="script.js?v=1"></script>
+  <script src="script.js?v=2"></script>
 </body>
 </html>
